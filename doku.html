@@ -273,11 +273,12 @@
       <ol class="toc-grid">
         <li><a href="#tujuan">1. Tujuan &amp; Konsep Inti Aplikasi</a></li>
         <li><a href="#struktur-file">2. Struktur File &amp; Runtime Server</a></li>
-        <li><a href="#keputusan-ui">3. Keputusan Desain UI Builder</a></li>
-        <li><a href="#bedah-blok">4. Logika Detail Blok 1 s.d. Blok 6</a></li>
-        <li><a href="#alur-js">5. Alur JavaScript &amp; Sinkronisasi</a></li>
-        <li><a href="#gotcha">6. Catatan Penting &amp; Pencegahan Bug</a></li>
-        <li><a href="#panduan-lanjut">7. Panduan Developer Selanjutnya</a></li>
+        <li><a href="#alur-penggunaan">3. Alur Penggunaan Form &amp; Opsi (Static Engine vs Build from Zero)</a></li>
+        <li><a href="#keputusan-ui">4. Keputusan Desain UI Builder</a></li>
+        <li><a href="#bedah-blok">5. Logika Detail Blok 1 s.d. Blok 6</a></li>
+        <li><a href="#alur-js">6. Alur JavaScript &amp; Sinkronisasi</a></li>
+        <li><a href="#gotcha">7. Catatan Penting &amp; Pencegahan Bug</a></li>
+        <li><a href="#panduan-lanjut">8. Panduan Developer Selanjutnya</a></li>
       </ol>
     </nav>
 
@@ -316,13 +317,23 @@
             </tr>
             <tr>
               <td><code>server.js</code></td>
-              <td>Server statis Node.js (Express)</td>
-              <td>Dimigrasi agar dapat berjalan di lingkungan port <code>3000</code> (<code>0.0.0.0:3000</code>). Menggunakan <code>app.use(express.static(__dirname))</code> dan middleware fallback <code>app.use((req, res) =&gt; res.sendFile(...))</code> (bukan <code>app.get('*')</code> agar aman di Express v4/v5).</td>
+              <td>Server Node.js (Express) &amp; Auth Password</td>
+              <td>Berjalan di port <code>3000</code> (<code>0.0.0.0:3000</code>). Menyajikan aset statis lewat <code>express.static(__dirname)</code> serta endpoint autentikasi password tanpa username (<code>/api/auth/status</code>, <code>/api/auth/setup</code>, <code>/api/auth/login</code>, <code>/api/auth/verify</code>, <code>/api/auth/logout</code>) memakai <code>process.env.APP_ACCESS_PASSWORD</code>, fallback klaim hash <code>scrypt</code> satu kali saat belum disetel, token Bearer HMAC-SHA256, dan pembatasan laju percobaan per IP.</td>
+            </tr>
+            <tr>
+              <td><code>functions/api/auth/[[route]].js</code></td>
+              <td>Cloudflare Pages Function (Auth Password)</td>
+              <td>Handler serverless untuk Cloudflare Pages menggunakan Web Crypto API (<code>crypto.subtle</code> SHA-256 + HMAC-SHA256) guna memverifikasi <code>APP_ACCESS_PASSWORD</code> saat di-deploy tanpa Node Express.</td>
+            </tr>
+            <tr>
+              <td><code>.env.example</code></td>
+              <td>Template variabel lingkungan</td>
+              <td>Mendefinisikan placeholder <code>APP_ACCESS_PASSWORD=</code> tanpa menyimpan rahasia mentah di repositori.</td>
             </tr>
             <tr>
               <td><code>package.json</code></td>
               <td>Manifes Node.js &amp; skrip</td>
-              <td><code>"type": "module"</code>, dependensi tunggal <code>express</code>. Skrip <code>build</code> menjalankan <code>node build.mjs</code> untuk menghasilkan folder statis <code>dist/</code> (kompatibel Cloudflare Pages) sekaligus validasi sintaks JS, sedangkan <code>lint</code> memeriksa <code>server.js</code>, <code>build.mjs</code>, dan <code>engine/quiz-engine.js</code>.</td>
+              <td><code>"type": "module"</code>, dependensi tunggal <code>express</code>. Skrip <code>build</code> menjalankan <code>node build.mjs</code> untuk menghasilkan folder statis <code>dist/</code> (kompatibel Cloudflare Pages) sekaligus validasi sintaks JS, sedangkan <code>lint</code> memeriksa <code>server.js</code>, <code>build.mjs</code>, <code>engine/quiz-engine.js</code>, dan <code>functions/api/auth/[[route]].js</code>.</td>
             </tr>
             <tr>
               <td><code>build.mjs</code></td>
@@ -359,9 +370,119 @@
       </div>
     </section>
 
-    <!-- 3. Keputusan Desain UI -->
+    <!-- 3. Alur Penggunaan Form & Opsi: Static Engine vs Build Total from Zero -->
+    <section class="doc-card" id="alur-penggunaan">
+      <h2 class="sec-title">3. Alur Penggunaan Form &amp; Opsi (Mode Static Engine vs Build Total from Zero)</h2>
+      <p>
+        Prompt Builder kini mendukung dua pendekatan arsitektur hasil kuis: <strong>Mode Build Total from Zero</strong> (standar 1 file HTML+CSS+JS lengkap dibangun ulang dari nol) dan <strong>Mode Static Engine (Hemat Token ~80%)</strong> (HTML ringan berisi metadata + data soal yang memanggil <code>quiz-engine.css</code> &amp; <code>quiz-engine.js</code> statis). Seluruh opsi di <strong>Blok 1 s.d. Blok 5</strong> tetap berlaku pada kedua mode—perbedaannya terletak pada cara Blok 6 mengemas instruksi prompt di <code>buildPromptText()</code>.
+      </p>
+
+      <h3 class="sub-title">Perbandingan Cepat Jalur Arsitektur di Blok 5</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Mode Output</th>
+              <th>Pengaturan di Form (Blok 5 / Tombol Atas)</th>
+              <th>Isi Prompt yang Dihasilkan (Blok 6)</th>
+              <th>Output HTML dari Gemini AI &amp; Kapan Dipilih</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>1. Build Total from Zero</strong><br /><em>(Default / Standar)</em></td>
+              <td>Pilih tombol <strong><code>📄 Mode 1: Single File HTML</code></strong> (<code>#btnSelectSingleFileMode</code>) atau biarkan <code>#chkExternalStaticAssets</code> <strong>tidak dicentang</strong>. Sub-opsi kontrak <code>QUIZ_CONFIG</code> otomatis meredup/nonaktif (<em>Menunggu Static Engine Aktif</em>) tanpa menghapus pilihan yang tersimpan.</td>
+              <td>Menulis instruksi spesifikasi lengkap dari nol: palet warna CSS, Mobile-First, layout TKA, timer, Peta, tombol <code>CEK</code>, Shopee <code>afclick</code>, modal zoom, analitik, dan fungsi JS koreksi.</td>
+              <td>Menghasilkan <strong>1 file HTML mandiri penuh</strong> (HTML + CSS + JS + soal menyatu). Pilih saat ingin satu file berdiri sendiri tanpa men-host file CSS/JS engine eksternal.</td>
+            </tr>
+            <tr>
+              <td><strong>2. Mode Static Engine</strong><br /><em>(Hemat Token ~80% — Kontrak Data)</em></td>
+              <td>Pilih tombol <strong><code>⚡ Mode 2: Static Engine</code></strong> (<code>#btnSelectStaticEngineMode</code>) atau klik <code>🔗 Isi URL GitHub Otomatis &amp; Aktifkan</code>. Lencana <code>#stickyModeBadge</code> di bilah atas dan <code>#staticEngineStatusNote</code> langsung berubah hijau; validator URL memeriksa domain &amp; <code>?v=</code> serta menampilkan pratinjau tag final <code>&lt;link&gt;</code> &amp; <code>&lt;script&gt;</code>.</td>
+              <td>Membuang ribuan kata instruksi CSS/JS boilerplate dan langsung mengompilasi pilihan Blok 1–5 menjadi JSON <code>window.QUIZ_CONFIG</code> + kerangka <code>#quizAppRoot</code> + skema baku <code>window.QUESTIONS</code> (<code>PG</code>, <code>PGK</code>, <code>BS</code>, <code>MENJODOHKAN</code>, <code>ISIAN</code>).</td>
+              <td>Menghasilkan <strong>HTML super ringan</strong> (hanya <code>&lt;head&gt;</code> SEO/GTM + data soal) yang memanggil <code>quiz-engine.css</code> &amp; <code>quiz-engine.js</code> di GitHub/server. Pilih untuk produksi massal banyak paket soal agar hemat token dan konsisten.</td>
+            </tr>
+            <tr>
+              <td><strong>3. Variasi Hybrid</strong><br /><em>(External CSS/JS Prompt Lengkap / Boilerplate Upload)</em></td>
+              <td><code>#chkExternalStaticAssets</code> dicentang dengan <code>#chkStaticEngineContractMode</code> <strong>dimatikan</strong>, <em>atau</em> mencentang <code>#chkUploadedBoilerplate</code> sambil melampirkan file template HTML ke chat AI.</td>
+              <td>Tetap menyertakan instruksi lengkap gaya Build from Zero, namun mengarahkan AI memakai file boilerplate lampiran atau menautkan <code>&lt;link&gt;</code> CSS &amp; <code>&lt;script&gt;</code> URL eksternal Anda.</td>
+              <td>Cocok jika Anda memakai template kustom sendiri di luar kontrak <code>quiz-engine.js</code> standar.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 class="sub-title">Alur Langkah demi Langkah Pengisian Form (Blok 1 &rarr; Blok 6)</h3>
+      <ol>
+        <li>
+          <strong>Langkah 0 — Akses Halaman &amp; Memantau Mode Aktif (<code>#authGateOverlay</code>, <code>#stickyModeBadge</code> &amp; <code>#sec-ringkasan</code>):</strong>
+          <ul>
+            <li>Buka halaman builder dan masukkan password akses (tanpa username) pada gerbang awal.</li>
+            <li>Perhatikan lencana <strong><code>#stickyModeBadge</code></strong> di bilah sticky header atas (di sebelah tombol <code>🔒 Kunci</code>): lencana ini selalu menampilkan apakah Anda sedang berada di <strong><code>📄 MODE AKTIF: SINGLE FILE HTML (BUILD TOTAL)</code></strong> atau <strong><code>⚡ MODE AKTIF: STATIC ENGINE (HEMAT TOKEN)</code></strong> beserta nama file CSS/JS yang tertaut. Klik lencana kapan saja untuk langsung melompat ke panel pengaturan mode di Blok 5.</li>
+            <li>Jika ingin langsung menggunakan <strong>Mode Static Engine</strong> dari awal, klik tombol <strong><code>⚡ Mode Static Engine (Hemat Token)</code></strong> (<code>#btnTopQuickStaticEngine</code>) di kartu paling atas untuk mengaktifkan mode kontrak data, mengisi URL <code>quiz-engine.css</code>/<code>quiz-engine.js</code> otomatis sesuai target publikasi Anda, dan melompat ke panel Blok 5. Jika ingin <strong>Build Total from Zero</strong>, abaikan tombol tersebut dan langsung mulai dari Blok 1.</li>
+            <li>Bila sekolah hanya memberi info materi global (misal <em>"Bab 1–3"</em> di grup WA), ikuti 5 poin pada kotak <strong>SOP Mitigasi Kisi-Kisi Global</strong> (<code>#sopMitigasiBox</code>) sebelum menyalin prompt.</li>
+          </ul>
+        </li>
+        <li>
+          <strong>Langkah 1 — Blok 1: Identitas, Mapel &amp; Mekanisme Pengerjaan (<code>#sec-1</code>):</strong>
+          <ul>
+            <li>Isi peran penyusun, peruntukan (<code>TES</code>, <code>ASAS</code>, <code>ULHAR</code>, <code>TKA</code>, <code>TRY OUT</code>), mata pelajaran, kelas/jenjang, tahun ajaran, kurikulum, dan durasi menit—atau gunakan chip <em>Preset Peruntukan</em>, <em>Preset Mapel</em>, dan <em>Preset Lengkap: Khusus Kisi-Kisi Matematika</em>.</li>
+            <li>Pilih <strong>Mode Mekanisme Pengerjaan Soal</strong> (<code>#selModePeruntukanSoal</code>):
+              <ul>
+                <li><strong>Mode 2 (<code>latihan</code> — Default):</strong> Semua soal tampil vertikal (dengan toggle 1 soal/layar), urutan tetap sesuai kisi-kisi, timer bisa Jeda/Off, tombol <code>CEK</code> dan tautan Shopee aktif.</li>
+                <li><strong>Mode 1 (<code>real_exam</code>):</strong> 1 soal/layar, soal &amp; opsi diacak anti-contek, timer ketat tanpa Jeda/Off, pilihan tampilan pasca-submit (<code>#selHasilRealExam</code>: skor+pembahasan, pengumuman resmi saja, atau gabungan), opsi form identitas baku siap SQLite (<code>#chkRealExamIdentityForm</code>: 5 field Edukasi / 6 field Non-Edukasi), <strong>Strict Lock 3 Tahap</strong> (<code>#chkRealExamStrictLock</code>), serta tombol 1-klik <em>Model TKA Asli (PUSMENDIK/ANBK)</em>.</li>
+              </ul>
+            </li>
+          </ul>
+        </li>
+        <li>
+          <strong>Langkah 2 — Blok 2: Jumlah Soal, Gelombang (Batch) &amp; Model Soal (<code>#sec-2</code>):</strong>
+          <ul>
+            <li>Masukkan target jumlah soal (<code>#inpJumlahSoal</code>) dan pilih apakah jumlah soal wajib pas (<code>strict</code>) atau fleksibel mengikuti file kisi-kisi (<code>follow_kisi</code>).</li>
+            <li>Untuk paket 51–100+ soal (berlaku di kedua mode), ubah <code>#selBatchMode</code> ke <strong>Mode Bertahap / Gelombang</strong> agar AI menghasilkan 1 file HTML utuh secara bertahap tanpa terpotong batas output.</li>
+            <li>Centang 1–3 <strong>Model Soal Utama</strong> (Literasi Panjang, Literasi Singkat, Analitis HOTS C3–C5), bagi rentang nomornya (bisa pakai <em>Auto-Split Rentang</em>), lalu atur 7 <strong>Sub-Opsi</strong> (wacana unik, variasi huruf kunci, pembahasan tiap opsi, label C3–C5, stimulus data, URL gambar, prioritas simbol Unicode).</li>
+          </ul>
+        </li>
+        <li>
+          <strong>Langkah 3 — Blok 3: Bentuk Soal, Kisi-Kisi &amp; Prioritas File Lampiran (<code>#sec-3</code>):</strong>
+          <ul>
+            <li>Tentukan proporsi bentuk soal (<code>PG</code>, <code>PGK</code>, <code>Menjodohkan</code>, <code>Isian</code>, <code>B-S</code>) dan ringkasan materi/kisi-kisi.</li>
+            <li>Aktifkan pengaman file unggahan sesuai kebutuhan: <strong>Override Kisi-Kisi</strong> (<code>#chkOverrideKisiKisi</code>), <strong>Strict Wording Indikator</strong> (<code>#chkStrictWordingIndikator</code>), <strong>Audit Internal 1–N</strong> (<code>#chkAuditInternalKisiKisi</code>), <strong>Rujukan Contoh Soal</strong>, <strong>Mode Matematika</strong>, serta kebijakan kerahasiaan sumber referensi (<code>#selTampilkanSumberReferensi</code>).</li>
+          </ul>
+        </li>
+        <li>
+          <strong>Langkah 4 — Blok 4: Heading, Menu, Timer, Affiliate, Google AI <code>G</code>, Disclaimer &amp; Analitik (<code>#sec-4</code>):</strong>
+          <ul>
+            <li>Sesuaikan format heading standar, menu (<code>0/N</code> &amp; <code>Peta</code>), perilaku <em>Auto-Hide Header</em> 1 baris, footer halaman, posisi kotak <code>WAKTU</code> bottom-center, tombol <code>CEK</code> per soal, URL Shopee Affiliate (<code>afclick</code> otomatis nonaktif saat Mode Real Ujian), pembahasan semua opsi salah, ikon Google Search <code>G</code> (+ custom query sesuai jenjang), posisi disclaimer, serta <strong>Laporan Evaluasi &amp; Analitik Pasca-Ujian</strong> (<code>#chkAnalitikPascaUjian</code>, terkunci aktif di Mode Real Ujian).</li>
+          </ul>
+        </li>
+        <li>
+          <strong>Langkah 5 — Blok 5: Desain Visual, Pemilihan Jalur Static Engine vs Build from Zero, Gambar, Cetak &amp; SEO (<code>#sec-5</code>):</strong>
+          <ul>
+            <li>Pilih palet warna (10 tema nyaman mata atau <em>Model TKA Asli</em>), jenis &amp; ukuran font, ukuran header, mode fokus, 4 kontrol aksesibilitas/grafik, watermark cetak A4 (<code>#chkPrintWatermark</code>), konfigurasi gambar GitHub Raw + Modal Zoom (<code>#chkGhRawImages</code>, <code>#chkImgZoomModal</code>), SEO/Meta/JSON-LD/GTM (<code>#inpSeoSnippets</code>), Tracker ClickOutStat (<code>#chkClickOutStatTracker</code>), dan proteksi obfuscation <code>OBF:</code> (<code>#chkObfuscateQuestions</code>).</li>
+            <li>Di panel <strong>Pemilihan Mode Output &amp; Aset Eksternal (Single File vs Static Engine Hemat Token)</strong> (<code>#boilerplateExternalPanel</code>):
+              <ul>
+                <li><strong>Jika memilih Mode Static Engine:</strong> klik kartu tombol <code>⚡ Mode 2: Static Engine</code> atau <code>🔗 Isi URL GitHub Otomatis &amp; Aktifkan</code>. Pastikan file <code>quiz-engine.css</code> dan <code>quiz-engine.js</code> sudah diunggah ke repo GitHub Pages Anda (mis. <code>/assets/</code>), lalu cek indikator hijau pada kolom <code>Alamat URL Static CSS</code> &amp; <code>Alamat URL Static JS</code> serta kotak pratinjau tag <code>&lt;link&gt;</code> &amp; <code>&lt;script&gt;</code> (<code>#staticEngineFinalTagsPreview</code>). Pada mode ini, label lencana di Blok 4–5 otomatis menandai mana opsi yang <em>Diatur oleh Engine</em> dan mana yang <em>Masuk QUIZ_CONFIG</em> (<code>mode</code>, <code>layout</code>, <code>headerMode</code>, <code>themeDefault</code>, <code>postSubmitMode</code>, <code>identityFormEnabled</code>, <code>strictLock</code>, <code>showCekPerSoal</code>, <code>shopeeUrl</code>, <code>googleAiSoal/Opsi</code>, <code>disclaimerMode</code>, <code>printWatermark*</code>, <code>enableAnalytics</code>, <code>enableZoomModal</code>, <code>obfuscationKey</code>, dll.).</li>
+                <li><strong>Jika memilih Mode Single File (Build Total from Zero):</strong> klik kartu tombol <code>📄 Mode 1: Single File HTML</code> atau biarkan <code>#chkExternalStaticAssets</code> tidak dicentang. Isian URL CSS/JS yang pernah Anda tulis tetap tersimpan aman di form (hanya ditandai nonaktif sementara), dan seluruh opsi Blok 1–5 diterjemahkan menjadi instruksi pembangunan CSS/JS lengkap di dalam 1 file HTML.</li>
+              </ul>
+            </li>
+          </ul>
+        </li>
+        <li>
+          <strong>Langkah 6 — Blok 6: Verifikasi Mode &amp; Prompt, Salin &amp; Eksekusi di Gemini AI (<code>#sec-6</code>):</strong>
+          <ul>
+            <li>Cek banner konfirmasi tepat di atas kotak hitam (<code>#promptModeBanner</code>) untuk memastikan mode aktif sudah benar (<em>Static Engine</em> lengkap dengan status URL, atau <em>Single File HTML Lengkap</em>).</li>
+            <li>Periksa isi prompt real-time di <code>#promptOutputBox</code> (tarik handle kiri/bawah untuk memperbesar kotak preview; pada Mode Static Engine pastikan blok <code>KERANGKA HTML WAJIB</code> dan <code>window.QUIZ_CONFIG</code> sudah sesuai).</li>
+            <li>Klik <strong>Update Prompt</strong> (<code>#btnRegenerateNow</code>) bila ingin memastikan sinkronisasi akhir, lalu klik <strong>Copy Prompt ke Clipboard</strong>.</li>
+            <li>Tempelkan ke chat Gemini AI bersama file kisi-kisi/materi/daftar gambar. (Opsional: gunakan tombol <strong>Gambar Kisi-Kisi</strong> jika perlu menyiapkan gambar soal terlebih dahulu).</li>
+            <li>Setelah file HTML dihasilkan Gemini AI, langsung publikasikan ke GitHub Pages. Untuk hasil <strong>Mode Static Engine</strong>, pastikan URL <code>quiz-engine.css</code> &amp; <code>quiz-engine.js</code> dapat diakses publik agar tampilan dan mesin kuis langsung berjalan penuh.</li>
+          </ul>
+        </li>
+      </ol>
+    </section>
+
+    <!-- 4. Keputusan Desain UI -->
     <section class="doc-card" id="keputusan-ui">
-      <h2 class="sec-title">3. Keputusan Desain UI Builder</h2>
+      <h2 class="sec-title">4. Keputusan Desain UI Builder</h2>
       <p>Berikut alasan di balik penyesuaian tampilan Prompt Builder yang telah dilakukan:</p>
       <ul>
         <li><strong>Header &amp; Identitas Generik Multi-Mapel:</strong> Badge kuning kiri atas (<code>#headerBadge</code>) diubah menjadi <code>Pak @proyek</code>. Judul utama menggunakan <code>PROMPT BUILDER - KOMBINASI SPEK SOAL ONLINE INTERAKTIF</code> tanpa duplikasi di dalam kartu putih, dan baris spesifik <em>Bahasa Indonesia • Kelas 8...</em> pada kartu ringkasan dihapus serta diganti kalimat generik <code>untuk ASAS / ULHAR / TKA / TRY OUT Mata Pelajaran.</code> agar builder dipakai lintas mata pelajaran.</li>
@@ -373,12 +494,14 @@
         <li><strong>Tombol ✕ Merah Clear di Sudut Kanan Bawah Tiap Input:</strong> Fungsi <code>initClearableFields()</code> otomatis membungkus setiap <code>input[type="text"]</code> dan <code>textarea</code> dengan tombol <code>.btn-clear-field</code> (<code>✕</code> merah) di pojok kanan bawah untuk mengosongkan isi kolom dengan satu klik sekaligus memperbarui output prompt dan tinggi textarea.</li>
         <li><strong>Kotak SOP Mitigasi Kisi-Kisi Global (<code>#sopMitigasiBox</code>):</strong> Di dalam kartu pertama (<code>#sec-ringkasan</code>), ditambahkan panel <code>&lt;details open&gt;</code> yang dapat dibuka-tutup berisi 5 langkah SOP mitigasi saat sekolah hanya memberikan info materi global (seperti daftar bab/halaman LKS di grup WA), agar pengguna tidak lupa mengunggah materi grup anak, menjabarkan judul bab, membagi sebaran nomor, memberi catatan pakem daerah/bahasa, dan menguji sampel soal awal.</li>
         <li><strong>Tombol Pintas <code>⚡ Mode Static Engine (Hemat Token)</code> (<code>#btnTopQuickStaticEngine</code>):</strong> Ditempatkan di samping tombol cetak A4 pada kartu ringkasan atas agar guru dapat langsung mengaktifkan arsitektur Static Engine dalam 1 klik, mengisi URL CSS/JS GitHub Pages otomatis, dan langsung melompat ke panel pengaturannya di Blok 5.</li>
+        <li><strong>Gerbang Password Tanpa Input Username (<code>#authGateOverlay</code> &amp; <code>#btnLockBuilderPage</code>):</strong> Mengunci tampilan builder (<code>body.is-auth-locked</code>) dengan form 1 field password saja (tanpa username) dan tombol intip password (<code>#btnToggleAuthPassword</code>). Token sesi <code>Authorization: Bearer</code> hanya disimpan di memori JS (tidak di <code>localStorage</code>/<code>sessionStorage</code>) dan dapat dikunci kembali kapan saja lewat tombol <code>🔒 Kunci</code> di bar atas, sementara rute <code>/engine/*</code> tetap terbuka agar file HTML kuis siswa dapat memuat <code>quiz-engine.css</code> dan <code>quiz-engine.js</code>.</li>
+        <li><strong>Single Source of Truth Status Mode &amp; Sticky Mode Badge (<code>#stickyModeBadge</code> + <code>syncModeIndicator()</code>):</strong> Mencegah kebingungan antara status visual checkbox dan teks info dengan memusatkan seluruh sinkronisasi ke fungsi <code>syncModeIndicator()</code>. Perubahan pada switcher 2 tombol (<code>#modeArchitectureSwitcher</code>), checkbox aset eksternal/kontrak, atau URL aset langsung memperbarui: (1) lencana sticky di bilah atas <code>#stickyModeBadge</code> yang bisa diklik untuk melompat &amp; menyalakan sorotan ke Blok 5, (2) status aktif/nonaktif sub-opsi <code>#staticEngineContractRow</code> (tanpa menghapus centang tersimpan), (3) validator kesiapan URL &amp; versi <code>?v=</code> (<code>evaluateStaticAssetUrl()</code>) + pratinjau tag <code>#staticEngineFinalTagsPreview</code>, (4) banner adaptasi konteks Blok 1/2/4 + lencana peran <code>.engine-role-tag</code> (<em>Diatur oleh Engine</em> vs <em>Masuk QUIZ_CONFIG</em>), serta (5) banner konfirmasi <code>#promptModeBanner</code> tepat di atas kotak preview Blok 6. Seluruh nilai input form tetap dipertahankan (<em>preserve state</em>) saat berpindah antar mode.</li>
       </ul>
     </section>
 
-    <!-- 4. Bedah Logika Blok 1-6 -->
+    <!-- 5. Bedah Logika Blok 1-6 -->
     <section class="doc-card" id="bedah-blok">
-      <h2 class="sec-title">4. Logika Detail Blok 1 s.d. Blok 6</h2>
+      <h2 class="sec-title">5. Logika Detail Blok 1 s.d. Blok 6</h2>
 
       <h3 class="sub-title"><span class="pill">Blok 1</span> Identitas &amp; Parameter Asesmen (<code>#sec-1</code>)</h3>
       <ul>
@@ -411,7 +534,7 @@
         <li><strong>Rentang / Target Nomor Soal per Model &amp; Kompresi Anti-Bentrok (<code>normalizeModelRangesForTotal()</code>):</strong> Input <code>inpRangeAStart/End</code>, <code>inpRangeBStart/End</code>, dan <code>inpRangeCStart/End</code>. Fungsi <code>syncMainModelRangeUI()</code> mengaktifkan/menonaktifkan input rentang sesuai status centang, dan <code>#btnAutoSplitRange</code> memanggil <code>autoSplitSelectedRanges()</code>. Selain itu, di dalam <code>buildPromptText()</code> fungsi <code>normalizeModelRangesForTotal(selectedMain, jumlahSoal)</code> otomatis mengompresi rentang model bawaan (mis. <code>1–50</code>, <code>16–35</code>, <code>36–50</code>) apabila lebih besar dari <code>jumlahSoal</code> (mis. <code>5</code> soal) agar seluruh deskripsi tetap berada dalam <code>1..N</code> dan selalu mewajibkan sinkronisasi label <code>0/N</code> serta <code>Peta (1–N)</code>.</li>
         <li><strong>Sub-Opsi Fitur Pendukung:</strong> 7 checkbox (<code>subWacanaUnik</code>, <code>subVariasiKunci</code>, <code>subPembahasanLogis</code> yang mewajibkan penjelasan kunci benar sekaligus penjelasan satu per satu mengapa opsi bukan kunci tidak dapat diterima, <code>subLabelHots</code>, <code>subStimulusData</code>, <code>subUrlGambar</code>, <code>subSvgSimbol</code> yang menekankan prioritas karakter <strong>Unicode</strong> sebagai alternatif penulisan sintaks/simbol rumus selain izin inline SVG, tag HTML, dan diagram ASCII). Peta preset <code>SUB_OPTION_PRESETS</code> dipakai oleh <code>enableSignatureSubOptions()</code> (saat model baru dicentang) dan <code>applySubOptionPresetForSelected()</code> (tombol <code>#btnApplyDefaultSub</code>).</li>
         <li><strong>Kontrol Jumlah Soal Ketat vs Ikut Kisi-Kisi (<code>#selJumlahSoalMode</code>):</strong> Mendampingi input <code>#inpJumlahSoal</code> dengan dua mode: <code>follow_kisi</code> (default — mengikuti jumlah butir soal yang tertulis di file kisi-kisi yang diunggah meski berbeda dari isian awal) dan <code>strict</code> (mengunci total butir soal harus tepat sejumlah <code>#inpJumlahSoal</code> saja, sehingga meski <code>#chkOverrideKisiKisi</code> aktif, total jumlah butir tetap terkunci ketat dan hanya format/indikator yang menyesuaikan kisi-kisi).</li>
-        <li><strong>Mode Generate Bertahap / Gelombang (Anti-Halusinasi 51–100+ Soal):</strong> Menggunakan <code>#selBatchMode</code>, <code>#inpBatchSize</code>, <code>#selBatchStep</code>, serta preset cepat (<code>50 Sekali Jadi</code>, <code>100 • 2 Gelombang 50+50</code>, <code>100 • 3 Gelombang 35+35+30</code>, <code>100 • 4 Gelombang 25/batch</code>). Fungsi <code>getBatchWaves()</code> dan <code>syncBatchOptionsUI()</code> menghitung gelombang otomatis. Gelombang 1 menghasilkan 1 file HTML lengkap beserta kerangka array <code>QUESTIONS</code> berisi nomor awal saja (selaras dengan nama array standar <code>QUESTIONS</code> di seluruh bagian prompt); Gelombang 2+ menggabungkan nomor selanjutnya ke file HTML Gelombang sebelumnya sehingga kotak timer <code>WAKTU</code> dan tombol <code>Peta (1–100)</code> tetap terpadu tanpa paginasi.</li>
+        <li><strong>Mode Generate Bertahap / Gelombang (Anti-Halusinasi 51–100+ Soal):</strong> Menggunakan <code>#selBatchMode</code>, <code>#inpBatchSize</code>, <code>#selBatchStep</code>, serta preset cepat (<code>50 Sekali Jadi</code>, <code>100 • 2 Gelombang 50+50</code>, <code>100 • 3 Gelombang 35+35+30</code>, <code>100 • 4 Gelombang 25/batch</code>). Fungsi <code>getBatchWaves()</code> dan <code>syncBatchOptionsUI()</code> menghitung gelombang otomatis dan menyesuaikan redaksinya dengan mode arsitektur aktif: pada <strong>Mode Single File</strong>, Gelombang 1 membangun HTML+CSS+JS penuh dan soal awal; sedangkan pada <strong>Mode Static Engine</strong>, Gelombang 1 cukup menghasilkan kerangka HTML ringan + <code>window.QUIZ_CONFIG</code> + soal awal, lalu Gelombang 2+ menggabungkan item berikutnya ke array <code>window.QUESTIONS</code> sehingga timer <code>WAKTU</code> dan <code>Peta</code> tetap terpadu tanpa paginasi.</li>
       </ul>
 
       <h3 class="sub-title"><span class="pill">Blok 3</span> Bentuk Soal, Kisi-Kisi, Override &amp; Kepatuhan Wording (<code>#sec-3</code>)</h3>
@@ -468,10 +591,12 @@
           </ul>
         </li>
         <li><strong>Arsitektur File &amp; Panduan Design Boilerplate (<code>#inpFormatOutput</code> &amp; <code>#inpLayoutAkses</code>):</strong> Default tetap <strong>1 File Mandiri (HTML + CSS + JS)</strong> siap GitHub Pages, dengan opsi <em>Portal Multi-Pelajaran (HTML terhubung ke CSS terpusat)</em>. Pada akhir default <code>#inpLayoutAkses</code> ditambahkan instruksi: <code>Saya juga SUDAH mengupload panduan design html-nya di file: DESIGN-HTML-CSS-BOILER-PLATE-FOR-CONSISTENCY-gemini-code-output.html</code> (dengan migrasi otomatis <code>OLD_DEFAULT_LAYOUT_AKSES</code>).</li>
-        <li><strong>Panel Template Boilerplate &amp; External Static CSS / JS / Images (<code>#boilerplateExternalPanel</code>):</strong>
+        <li><strong>Panel Mode Output &amp; External Static CSS / JS / Images (<code>#boilerplateExternalPanel</code>):</strong>
           <ul>
+            <li><strong>Switcher 2 Tombol &amp; Anti-Kontradiksi Status:</strong> Menyediakan pemilih cepat <code>#modeArchitectureSwitcher</code> (<code>#btnSelectSingleFileMode</code> vs <code>#btnSelectStaticEngineMode</code>) di bagian atas panel. Saat Mode Single File aktif, baris kontrak <code>#staticEngineContractRow</code> otomatis dikunci nonaktif secara visual (<code>.is-sub-inactive</code> + lencana <em>Menunggu Static Engine Aktif</em>) dan kolom URL CSS/JS meredup (<em>Nonaktif di Single File</em>) tanpa menghapus nilai tersimpan, sehingga status tidak pernah tampil mendua dengan <code>#staticEngineStatusNote</code>.</li>
+            <li><strong>Validator Kesiapan URL &amp; Pratinjau Tag Final (<code>evaluateStaticAssetUrl()</code> + <code>#staticEngineFinalTagsPreview</code>):</strong> Placeholder URL diperjelas memakai pola contoh eksplisit (<code>akun-github-anda.github.io</code> / <code>raw.githubusercontent.com/&lt;user&gt;/&lt;repo&gt;</code>) alih-alih URL generik atau <code>?v=</code> gantung. Saat Mode Static Engine aktif, sistem otomatis memperingatkan jika kolom URL kosong, masih memakai placeholder contoh, parameter versi <code>?v=</code> hilang/kosong, atau host-nya masih menunjuk <code>latihanonline.github.io</code> padahal Target URL publikasi berbeda, serta menampilkan pratinjau persis tag <code>&lt;link rel="stylesheet"&gt;</code> dan <code>&lt;script defer&gt;</code> yang akan ditulis ke prompt (sekaligus diperiksa oleh tombol <em>Cek Kelengkapan Blok 5</em>).</li>
             <li><code>#chkUploadedBoilerplate</code> (nonaktif default) + <code>#inpBoilerplateFileName</code>: Menyatakan bahwa user sudah melampirkan file template boilerplate HTML/CSS/JS ke chat Gemini AI, sehingga AI wajib memakai cangkang HTML, CSS tema, dan fungsi mesin kuis dari file template tersebut secara langsung tanpa menulis ulang dari nol.</li>
-            <li><code>#chkExternalStaticAssets</code> (nonaktif default) + <code>#chkStaticEngineContractMode</code> (aktif default) + <code>#inpExtCssUrl</code>, <code>#inpExtJsUrl</code>, <code>#inpExtImgBaseUrl</code>: Mewujudkan konsep arsitektur <strong>Static Engine Hemat Token (~80%)</strong>. Di panel ini tersedia tautan langsung <em>Download</em> <code>quiz-engine.css</code> &amp; <code>quiz-engine.js</code>, tautan pratinjau live <code>demo-latihan.html</code> &amp; <code>demo-tka-real-exam.html</code>, tombol <code>#btnFillGithubEngineUrls</code> (otomatis mengisi URL CSS/JS berbasis <code>#inpPublishBaseUrl</code> + <code>/assets/quiz-engine.*?v=1</code> dan mengaktifkan kedua checkbox), serta lencana status dinamis <code>#staticEngineStatusNote</code> (ikut ter-reset di <code>#btnResetAllForm</code>). Apabila <code>#chkExternalStaticAssets</code> dan <code>#chkStaticEngineContractMode</code> sama-sama aktif, fungsi <code>buildPromptText()</code> otomatis beralih dari mode prompt monolitik menjadi <strong>Mode Kontrak Data</strong>: seluruh instruksi CSS tema, layout, timer, peta, modal zoom, dan JS mesin kuis tidak lagi ditulis ulang di prompt, dan sebagai gantinya builder langsung menserialisasikan semua pilihan Blok 1–5 menjadi objek JSON <code>window.QUIZ_CONFIG</code> serta memberikan skema baku <code>window.QUESTIONS</code> agar AI pembuat soal cukup mengisi metadata <code>&lt;head&gt;</code> + data soal saja.</li>
+            <li><code>#chkExternalStaticAssets</code> (nonaktif default) + <code>#chkStaticEngineContractMode</code> (aktif default) + <code>#inpExtCssUrl</code>, <code>#inpExtJsUrl</code>, <code>#inpExtImgBaseUrl</code>: Mewujudkan konsep arsitektur <strong>Static Engine Hemat Token (~80%)</strong>. Tersedia tautan <em>Download</em> <code>quiz-engine.css</code> &amp; <code>quiz-engine.js</code>, pratinjau live <code>demo-latihan.html</code> &amp; <code>demo-tka-real-exam.html</code>, dan tombol <code>#btnFillGithubEngineUrls</code> (mengisi URL CSS/JS otomatis via <code>shouldAutofillAssetUrl()</code> berbasis <code>#inpPublishBaseUrl</code> + <code>/assets/quiz-engine.*?v=1</code>). Apabila <code>#chkExternalStaticAssets</code> dan <code>#chkStaticEngineContractMode</code> sama-sama aktif, <code>buildPromptText()</code> otomatis mengompilasi opsi Blok 1–5 menjadi JSON <code>window.QUIZ_CONFIG</code> + skema <code>window.QUESTIONS</code>; sementara pada Mode Single File, jika <code>#inpExtImgBaseUrl</code> tetap diisi, prompt tetap menyertakan catatan basis URL folder gambar umum tersebut.</li>
           </ul>
         </li>
         <li><strong>Panel Custom Printing Watermark Header &amp; Footer (<code>#printWatermarkPanel</code>):</strong>
@@ -520,18 +645,19 @@
 
       <h3 class="sub-title"><span class="pill">Blok 6</span> Hasil Prompt Gabungan &amp; Aksi (<code>#sec-6</code>)</h3>
       <p>
-        Menampilkan output real-time dari <code>buildPromptText()</code> di dalam <code>&lt;pre id="promptOutputBox"&gt;</code> tanpa lencana <code>Blok 6</code>, tanpa tajuk <em>Hasil Prompt Gabungan Siap Pakai</em>/<em>Verifikasi Kunci Ketat</em>, maupun kotak callout terpisah. Wadah hitam dibungkus <code>#promptResizeWrap</code> dengan 3 handle seret (kiri <code>.prompt-resize-handle-left</code>, bawah <code>.prompt-resize-handle-bottom</code>, dan sudut kiri-bawah <code>.prompt-resize-handle-bl</code> via <code>initPromptBoxResize()</code>) sehingga dapat di-resize <strong>ke kiri</strong> (mengubah <code>--split-right-w</code> pada mode 2 kolom atau memperluas batas kiri pada mode 1 kolom) dan <strong>ke bawah</strong>, dengan klik ganda pada handle untuk reset ukuran lewat <code>resetPromptBoxResizeDimensions()</code>. Satu baris aksi sejajar (<code>.bottom-action-row</code>) hanya memuat 4 tombol sederajat: <strong>Copy Prompt ke Clipboard</strong> (<code>#btnCopyPromptBottom</code>), <strong>Update Prompt</strong> (<code>#btnRegenerateNow</code>, memuat tooltip panduan <em>Prompt Final</em> serta memicu flash alert sementara <code>#flashAlertToast</code> via <code>showFlashAlert("Prompt diperbarui ulang sesuai spesifikasi terbaru.")</code>), <strong>Gambar Kisi-Kisi</strong> (<code>.btn-gambar-kisikisi</code> menuju <code>https://imagesearch.out.web.id</code> untuk membuat prompt pendahuluan gambar kisi-kisi, bersumber dari repo <code>https://github.com/gdrivesdua/ImageSearchPromptBuilder</code>), dan tombol ikon panah ke atas <strong>↑</strong> (<code>#btnBackToTop</code>, <em>Kembali ke atas</em>). Status salin/reset memakai <code>#fb-6</code> dan cetak A4 memakai <code>@media print</code>; tombol <em>Cek Kelengkapan Blok 6</em> sengaja ditiadakan.
+        Menampilkan banner konfirmasi ringkas <code>#promptModeBanner</code> tepat di atas kotak preview (selalu memperjelas apakah prompt sedang dicetak dalam Mode Static Engine beserta tautan/peringatan URL-nya atau Mode Single File HTML Lengkap) dan output real-time dari <code>buildPromptText()</code> di dalam <code>&lt;pre id="promptOutputBox"&gt;</code> tanpa lencana <code>Blok 6</code> maupun kotak callout terpisah. Wadah hitam dibungkus <code>#promptResizeWrap</code> dengan 3 handle seret (kiri <code>.prompt-resize-handle-left</code>, bawah <code>.prompt-resize-handle-bottom</code>, dan sudut kiri-bawah <code>.prompt-resize-handle-bl</code> via <code>initPromptBoxResize()</code>) sehingga dapat di-resize <strong>ke kiri</strong> (mengubah <code>--split-right-w</code> pada mode 2 kolom atau memperluas batas kiri pada mode 1 kolom) dan <strong>ke bawah</strong>, dengan klik ganda pada handle untuk reset ukuran lewat <code>resetPromptBoxResizeDimensions()</code>. Satu baris aksi sejajar (<code>.bottom-action-row</code>) hanya memuat 4 tombol sederajat: <strong>Copy Prompt ke Clipboard</strong> (<code>#btnCopyPromptBottom</code>), <strong>Update Prompt</strong> (<code>#btnRegenerateNow</code>, memuat tooltip panduan <em>Prompt Final</em> serta memicu flash alert sementara <code>#flashAlertToast</code> via <code>showFlashAlert("Prompt diperbarui ulang sesuai spesifikasi terbaru.")</code>), <strong>Gambar Kisi-Kisi</strong> (<code>.btn-gambar-kisikisi</code> menuju <code>https://imagesearch.out.web.id</code> untuk membuat prompt pendahuluan gambar kisi-kisi, bersumber dari repo <code>https://github.com/gdrivesdua/ImageSearchPromptBuilder</code>), dan tombol ikon panah ke atas <strong>↑</strong> (<code>#btnBackToTop</code>, <em>Kembali ke atas</em>). Status salin/reset memakai <code>#fb-6</code> dan cetak A4 memakai <code>@media print</code>; tombol <em>Cek Kelengkapan Blok 6</em> sengaja ditiadakan.
       </p>
     </section>
 
-    <!-- 5. Alur JavaScript -->
+    <!-- 6. Alur JavaScript -->
     <section class="doc-card" id="alur-js">
-      <h2 class="sec-title">5. Alur JavaScript &amp; Sinkronisasi Form</h2>
+      <h2 class="sec-title">6. Alur JavaScript &amp; Sinkronisasi Form</h2>
       <p>Seluruh logika interaktif berada di dalam satu IIFE di bagian bawah <code>index.html</code> dengan pola aliran data satu arah ke fungsi utama <code>buildPromptText()</code>:</p>
       <pre class="code-block">Event input/change pada form
    ├── Jika .main-model-cb berubah -> syncMainModelRangeUI() + enableSignatureSubOptions()
-   ├── Jika tombol preset / split / clear (✕) diklik -> ubah nilai input terkait
+   ├── Jika tombol switcher mode / preset / split / clear (✕) diklik -> ubah nilai input terkait
    └── Selalu akhiri dengan -> updatePromptOutput()
+                                  ├── Memanggil syncModeIndicator() &amp; syncBatchOptionsUI()
                                   ├── Mengisi #promptOutputBox.textContent = buildPromptText()
                                   └── Menyimpan seluruh variabel form ke localStorage (pb_form_state_v1)</pre>
       <ul>
@@ -542,9 +668,9 @@
       </ul>
     </section>
 
-    <!-- 6. Catatan Penting & Pencegahan Bug -->
+    <!-- 7. Catatan Penting & Pencegahan Bug -->
     <section class="doc-card" id="gotcha">
-      <h2 class="sec-title">6. Catatan Penting &amp; Pencegahan Bug</h2>
+      <h2 class="sec-title">7. Catatan Penting &amp; Pencegahan Bug</h2>
       <div class="callout-warn">
         <strong>1. Hindari Menulis Literal <code>&lt;script&gt;</code> atau <code>&lt;style&gt;</code> di Atribut HTML:</strong><br />
         Jangan menuliskan string tag mentah seperti <code>value="... (&lt;script&gt;) ..."</code> di dalam <code>&lt;option&gt;</code> atau <code>&lt;input&gt;</code>. Jika suatu script extractor atau validator mencocokkan <code>/&lt;script&gt;([\s\S]*?)&lt;\/script&gt;/</code>, tag literal di dalam atribut akan memicu kesalahan parsing. Gunakan istilah deskriptif seperti <code>(inline style)</code> dan <code>(inline script)</code>.
@@ -558,16 +684,16 @@
       </ul>
     </section>
 
-    <!-- 7. Panduan Pengembangan Selanjutnya -->
+    <!-- 8. Panduan Pengembangan Selanjutnya -->
     <section class="doc-card" id="panduan-lanjut">
-      <h2 class="sec-title">7. Panduan Developer Selanjutnya</h2>
+      <h2 class="sec-title">8. Panduan Developer Selanjutnya</h2>
       <p>Jika Anda ingin melanjutkan pengembangan aplikasi ini, berikut langkah praktis dan ide perluasan yang paling selaras dengan arsitektur saat ini:</p>
       <ol>
-        <li><strong>Menambah Field Baru di Blok Mana Pun:</strong>
+        <li><strong>Menambah / Mengubah Opsi Baru di Blok Mana Pun (Wajib Sinkron 2 Mode + Dokumentasi):</strong>
           <ul>
             <li>Tambahkan markup HTML memakai kelas <code>.field-group</code> (atau <code>.option-row-card.sub-card</code> untuk checkbox) agar tata letak otomatis responsif.</li>
-            <li>Ambil nilainya di <code>buildPromptText()</code> dan sisipkan ke array baris prompt.</li>
-            <li>Perbarui pesan validasi <code>blockNum === X</code> dan fungsi reset <code>#btnResetAllForm</code>.</li>
+            <li>Perbarui <strong>kedua cabang output</strong> di <code>buildPromptText()</code>: (a) cabang <strong>Mode Static Engine</strong> (tambahkan properti ke objek <code>quizConfigObj</code> / <code>window.QUIZ_CONFIG</code> dan tangani perilakunya di <code>engine/quiz-engine.js</code> / <code>engine/quiz-engine.css</code>) dan (b) cabang <strong>Mode Build Total from Zero</strong> (tambahkan instruksi prompt naratifnya).</li>
+            <li>Perbarui pesan validasi <code>blockNum === X</code>, fungsi reset <code>#btnResetAllForm</code>, serta selalu mutakhirkan bagian <strong>#alur-penggunaan</strong> dan <strong>#bedah-blok</strong> di <code>doku.html</code> agar alur pemakaian tetap akurat.</li>
           </ul>
         </li>
         <li><strong>Ekspor / Impor Preset JSON Multi-Mapel:</strong> Simpan otomatis per sesi sudah berjalan lewat <code>localStorage</code> (<code>pb_form_state_v1</code>). Sebagai pengembangan lanjutan, dapat ditambahkan fitur ekspor/impor preset berformat JSON bila guru ingin menyimpan beberapa profil mapel sekaligus.</li>
@@ -580,7 +706,7 @@
             <li><strong>Cache-Busting saat Deploy ke GitHub:</strong> Saat mengunggah revisi baru <code>quiz-engine.css</code> atau <code>quiz-engine.js</code> ke folder <code>/assets/</code> di repo GitHub Pages, naikkan parameter versi (mis. dari <code>?v=1</code> ke <code>?v=2</code>) pada tombol <code>activateStaticEnginePreset()</code> di <code>index.html</code> agar browser siswa langsung memuat engine terbaru tanpa tertahan cache lama.</li>
           </ul>
         </li>
-        <li><strong>Deploy ke Cloudflare Pages (<code>npm run build</code> &rarr; <code>dist/</code>):</strong> Karena aplikasi frontend sepenuhnya statis, Cloudflare Pages dengan pengaturan standar <em>Build command: <code>npm run build</code></em> dan <em>Build output directory: <code>dist</code></em> akan memanggil <code>build.mjs</code> untuk memvalidasi sintaks seluruh skrip dan menyalin aset frontend bersih ke <code>dist/</code> (tanpa menyertakan <code>server.js</code> maupun <code>node_modules/</code>). Bila menambah file/folder publik baru di root repo, pastikan ikut didaftarkan di <code>STATIC_FILES</code> atau <code>STATIC_DIRS</code> pada <code>build.mjs</code>.</li>
+        <li><strong>Deploy ke Cloudflare Pages (<code>npm run build</code> &rarr; <code>dist/</code>) &amp; Pengaturan Password <code>APP_ACCESS_PASSWORD</code>:</strong> Karena aplikasi frontend sepenuhnya statis, Cloudflare Pages dengan pengaturan standar <em>Build command: <code>npm run build</code></em> dan <em>Build output directory: <code>dist</code></em> akan memanggil <code>build.mjs</code> untuk memvalidasi sintaks seluruh skrip dan menyalin aset frontend bersih ke <code>dist/</code> (tanpa menyertakan <code>server.js</code> maupun <code>node_modules/</code>). Bila menambah file/folder publik baru di root repo, pastikan ikut didaftarkan di <code>STATIC_FILES</code> atau <code>STATIC_DIRS</code> pada <code>build.mjs</code>. Untuk mengaktifkan form password di Cloudflare Pages, tambahkan variabel rahasia <code>APP_ACCESS_PASSWORD</code> pada menu <em>Settings &rarr; Variables and Secrets</em> lalu redeploy; pada Node server lokal/AI Studio, password dapat disetel lewat <code>APP_ACCESS_PASSWORD</code> di Secrets/environment atau dibuat langsung satu kali melalui form setup awal di browser (tersimpan sebagai hash <code>scrypt</code> di <code>.pb-admin-auth.json</code> yang di-gitignore).</li>
       </ol>
     </section>
 

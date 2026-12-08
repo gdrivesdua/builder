@@ -7,7 +7,11 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const DIST_DIR = path.join(__dirname, "dist");
 
-const JS_SYNTAX_TARGETS = ["server.js", "engine/quiz-engine.js"];
+const JS_SYNTAX_TARGETS = [
+  "server.js",
+  "engine/quiz-engine.js",
+  "functions/api/auth/[[route]].js"
+];
 const INLINE_HTML_JS_TARGETS = [
   "index.html",
   "engine/demo-latihan.html",

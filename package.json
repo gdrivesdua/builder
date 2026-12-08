@@ -7,7 +7,7 @@
     "dev": "node server.js",
     "start": "node server.js",
     "build": "node build.mjs",
-    "lint": "node --check server.js && node --check build.mjs && node --check engine/quiz-engine.js"
+    "lint": "node --check server.js && node --check build.mjs && node --check engine/quiz-engine.js && node --check functions/api/auth/[[route]].js"
   },
   "dependencies": {
     "express": "^4.21.2"

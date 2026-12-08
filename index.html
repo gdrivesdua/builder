@@ -274,6 +274,55 @@
       text-align: center;
     }
 
+    .sticky-mode-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 34px;
+      max-width: 100%;
+      padding: 5px 10px;
+      border-radius: 7px;
+      border: 1.5px solid #60a5fa;
+      background-color: #1e3a8a;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: calc(12px * var(--fs-nav-scale));
+      font-weight: 800;
+      line-height: 1.25;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .sticky-mode-badge:hover {
+      filter: brightness(1.1);
+    }
+
+    .sticky-mode-badge.is-static-engine {
+      background-color: #047857;
+      border-color: #34d399;
+      color: #ffffff;
+    }
+
+    .sticky-mode-badge.is-external-full {
+      background-color: #0369a1;
+      border-color: #38bdf8;
+      color: #ffffff;
+    }
+
+    .sticky-mode-badge.is-single-file {
+      background-color: #1e3a8a;
+      border-color: #93c5fd;
+      color: #ffffff;
+    }
+
+    .sticky-mode-badge.has-url-warning {
+      border-color: #fbbf24;
+      box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.35);
+    }
+
     /* Kontainer Utama Mobile-First (100% di HP dengan padding nyaman) */
     .main-container {
       width: 100%;
@@ -1053,6 +1102,257 @@
       border-color: #38bdf8;
     }
 
+    /* Mode Switcher & Indikator Single Source of Truth */
+    .mode-switcher-bar {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    @media (min-width: 641px) {
+      .mode-switcher-bar {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .mode-switch-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 3px;
+      width: 100%;
+      min-height: 54px;
+      padding: 10px 13px;
+      border-radius: 9px;
+      border: 2px solid #cbd5e1;
+      background-color: #ffffff;
+      color: #0f172a;
+      text-align: left;
+      font-family: inherit;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .mode-switch-btn:hover {
+      border-color: #64748b;
+      background-color: #f8fafc;
+    }
+
+    .mode-switch-btn strong {
+      font-size: calc(14px * var(--fs-scale));
+      line-height: 1.3;
+    }
+
+    .mode-switch-btn span {
+      font-size: calc(12.5px * var(--fs-scale));
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .mode-switch-btn.is-active-single {
+      border-color: #2563eb;
+      background-color: #eff6ff;
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
+    }
+
+    .mode-switch-btn.is-active-single strong {
+      color: #1e3a8a;
+    }
+
+    .mode-switch-btn.is-active-static {
+      border-color: #0d8a55;
+      background-color: #ecfdf5;
+      box-shadow: 0 0 0 2px rgba(13, 138, 85, 0.18);
+    }
+
+    .mode-switch-btn.is-active-static strong {
+      color: #065f46;
+    }
+
+    .suboptions-panel.is-static-engine-active {
+      border-color: #10b981;
+      background-color: #f0fdf4;
+    }
+
+    .option-row-card.is-sub-inactive {
+      opacity: 0.52;
+      background-color: #f1f5f9;
+      cursor: not-allowed;
+    }
+
+    .asset-url-field {
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1.5px solid #cbd5e1;
+      background-color: #ffffff;
+      transition: opacity 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .asset-url-field.is-priority-active {
+      border-color: #10b981;
+      background-color: #ffffff;
+      box-shadow: 0 2px 6px rgba(16, 185, 129, 0.1);
+    }
+
+    .asset-url-field.is-priority-warn {
+      border-color: #f59e0b;
+      background-color: #fffbeb;
+    }
+
+    .asset-url-field.is-dormant-mode {
+      opacity: 0.65;
+      background-color: #f8fafc;
+    }
+
+    .url-readiness-note {
+      margin-top: 6px;
+      font-size: calc(12px * var(--fs-scale));
+      font-weight: 700;
+      line-height: 1.4;
+      overflow-wrap: break-word;
+    }
+
+    .url-readiness-note.is-ok {
+      color: #166534;
+    }
+
+    .url-readiness-note.is-warn {
+      color: #b45309;
+    }
+
+    .url-readiness-note.is-muted {
+      color: #475569;
+      font-weight: 600;
+    }
+
+    .mode-context-banner {
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1.5px solid #93c5fd;
+      background-color: #eff6ff;
+      color: #1e3a8a;
+      font-size: calc(13.5px * var(--fs-scale));
+      line-height: 1.45;
+      margin-top: 10px;
+    }
+
+    .mode-context-banner.is-static-engine {
+      border-color: #6ee7b7;
+      background-color: #ecfdf5;
+      color: #065f46;
+    }
+
+    .mode-context-banner.is-external-full {
+      border-color: #7dd3fc;
+      background-color: #f0f9ff;
+      color: #075985;
+    }
+
+    .mode-context-banner.has-url-warning {
+      border-color: #f59e0b;
+    }
+
+    .engine-role-tag {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: calc(11.5px * var(--fs-scale));
+      font-weight: 700;
+      vertical-align: middle;
+    }
+
+    .engine-role-tag.is-engine {
+      background-color: #fef3c7;
+      color: #92400e;
+      border: 1px solid #f59e0b;
+    }
+
+    .engine-role-tag.is-config {
+      background-color: #dcfce7;
+      color: #166534;
+      border: 1px solid #86efac;
+    }
+
+    .engine-role-tag.is-hidden {
+      display: none;
+    }
+
+    .is-pulse-highlight {
+      box-shadow: 0 0 0 4px var(--accent-yellow);
+    }
+
+    body[data-builder-theme="hc-dark"] .mode-switch-btn {
+      background-color: #141414;
+      color: #ffffff;
+      border-color: #9ca3af;
+    }
+
+    body[data-builder-theme="hc-dark"] .mode-switch-btn span {
+      color: #e5e7eb;
+    }
+
+    body[data-builder-theme="hc-dark"] .mode-switch-btn.is-active-single {
+      background-color: #1e293b;
+      border-color: #60a5fa;
+    }
+
+    body[data-builder-theme="hc-dark"] .mode-switch-btn.is-active-single strong {
+      color: #93c5fd;
+    }
+
+    body[data-builder-theme="hc-dark"] .mode-switch-btn.is-active-static {
+      background-color: #052e16;
+      border-color: #4ade80;
+    }
+
+    body[data-builder-theme="hc-dark"] .mode-switch-btn.is-active-static strong {
+      color: #86efac;
+    }
+
+    body[data-builder-theme="hc-dark"] .suboptions-panel.is-static-engine-active {
+      background-color: #071f13;
+      border-color: #4ade80;
+    }
+
+    body[data-builder-theme="hc-dark"] .asset-url-field {
+      background-color: #141414;
+      border-color: #9ca3af;
+    }
+
+    body[data-builder-theme="hc-dark"] .asset-url-field.is-priority-active {
+      border-color: #4ade80;
+    }
+
+    body[data-builder-theme="hc-dark"] .asset-url-field.is-priority-warn {
+      border-color: #facc15;
+    }
+
+    body[data-builder-theme="hc-dark"] .url-readiness-note.is-ok {
+      color: #86efac;
+    }
+
+    body[data-builder-theme="hc-dark"] .url-readiness-note.is-warn {
+      color: #fde047;
+    }
+
+    body[data-builder-theme="hc-dark"] .url-readiness-note.is-muted {
+      color: #d1d5db;
+    }
+
+    body[data-builder-theme="hc-dark"] .mode-context-banner {
+      background-color: #172554;
+      border-color: #60a5fa;
+      color: #dbeafe;
+    }
+
+    body[data-builder-theme="hc-dark"] .mode-context-banner.is-static-engine {
+      background-color: #052e16;
+      border-color: #4ade80;
+      color: #dcfce7;
+    }
+
     .bottom-action-row {
       display: flex;
       flex-wrap: wrap;
@@ -1772,6 +2072,11 @@
         min-width: 0;
       }
 
+      body[data-builder-layout="split"] .prompt-preview-col #promptModeBanner {
+        order: -4;
+        margin: 0 0 8px 0;
+      }
+
       body[data-builder-layout="split"] .prompt-preview-col .prompt-resize-wrap {
         order: -3;
         flex: 1 1 0;
@@ -1878,10 +2183,217 @@
         min-height: 0 !important;
         max-height: none !important;
       }
+
+      body.is-auth-locked .sticky-header,
+      body.is-auth-locked .main-container,
+      .auth-gate-overlay {
+        display: none !important;
+      }
+    }
+
+    /* Password Access Gate (Tanpa Username Input) */
+    body.is-auth-locked {
+      overflow: hidden;
+    }
+
+    body.is-auth-locked .sticky-header,
+    body.is-auth-locked .main-container {
+      display: none !important;
+    }
+
+    .auth-gate-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 2500;
+      background: radial-gradient(circle at top, #1e293b 0%, #0b1324 70%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .auth-gate-overlay[hidden] {
+      display: none !important;
+    }
+
+    .auth-gate-card {
+      width: 100%;
+      max-width: 420px;
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 16px;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 24px 48px rgba(2, 6, 23, 0.5);
+      padding: 26px 24px;
+    }
+
+    .auth-gate-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #facc15;
+      color: #111827;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 6px;
+      letter-spacing: 0.3px;
+      margin-bottom: 12px;
+    }
+
+    .auth-gate-title {
+      margin: 0 0 6px;
+      font-size: 21px;
+      line-height: 1.3;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .auth-gate-sub {
+      margin: 0 0 18px;
+      font-size: 14px;
+      line-height: 1.55;
+      color: #475569;
+    }
+
+    .auth-gate-label {
+      display: block;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #1e293b;
+      margin-bottom: 6px;
+    }
+
+    .auth-pass-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .auth-pass-input {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 48px 10px 14px;
+      font-family: inherit;
+      font-size: 16px;
+      color: #0f172a;
+      background: #f8fafc;
+      border: 2px solid #cbd5e1;
+      border-radius: 10px;
+      outline: none;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .auth-pass-input:focus {
+      background: #ffffff;
+      border-color: #2563eb;
+    }
+
+    .auth-toggle-eye {
+      position: absolute;
+      right: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      min-width: 36px;
+      min-height: 36px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .auth-toggle-eye:hover {
+      background: #f1f5f9;
+    }
+
+    .auth-gate-msg {
+      min-height: 20px;
+      margin: 0 0 12px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #dc2626;
+      line-height: 1.45;
+    }
+
+    .auth-gate-msg.is-info {
+      color: #1d4ed8;
+    }
+
+    .auth-submit-btn {
+      width: 100%;
+      min-height: 48px;
+      border: none;
+      border-radius: 10px;
+      background: #0d8a55;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 15.5px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    .auth-submit-btn:hover:not(:disabled) {
+      background: #0a6e43;
+    }
+
+    .auth-submit-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .auth-gate-footnote {
+      margin: 12px 0 0;
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: #64748b;
     }
   </style>
 </head>
-<body>
+<body class="is-auth-locked">
+
+  <!-- Gerbang Password Akses Halaman (Tanpa Input Username) -->
+  <div class="auth-gate-overlay" id="authGateOverlay" role="dialog" aria-modal="true" aria-labelledby="authGateTitle">
+    <div class="auth-gate-card">
+      <div class="auth-gate-badge">🔒 AKSES TERBATAS • Pak @proyek</div>
+      <h2 class="auth-gate-title" id="authGateTitle">Masukkan Password Halaman</h2>
+      <p class="auth-gate-sub" id="authGateSubtitle">Memeriksa status keamanan server...</p>
+
+      <form id="authGateForm" autocomplete="off">
+        <label class="auth-gate-label" for="authPasswordInput" id="authPasswordLabel">Password Akses</label>
+        <div class="auth-pass-wrap">
+          <input
+            type="password"
+            id="authPasswordInput"
+            class="auth-pass-input"
+            placeholder="Masukkan password..."
+            autocomplete="current-password"
+            required
+          />
+          <button
+            type="button"
+            class="auth-toggle-eye"
+            id="btnToggleAuthPassword"
+            aria-label="Tampilkan atau sembunyikan password"
+            title="Tampilkan / sembunyikan password"
+          >👁</button>
+        </div>
+        <p class="auth-gate-msg" id="authGateMessage" role="alert"></p>
+        <button type="submit" class="auth-submit-btn" id="btnAuthSubmit">Buka Halaman</button>
+      </form>
+
+      <p class="auth-gate-footnote" id="authGateFootnote">
+        Halaman ini hanya memerlukan password akses (tanpa username).
+      </p>
+    </div>
+  </div>
 
   <!-- Header Utama -->
   <header class="sticky-header" id="mainStickyHeader">
@@ -1926,6 +2438,8 @@
             <button type="button" class="a11y-btn is-scale-readout" id="btnBuilderFontReset" title="Kembalikan ukuran huruf normal (100%)">100%</button>
             <button type="button" class="a11y-btn" id="btnBuilderFontUp" title="Perbesar ukuran huruf tampilan agar lebih jelas">A+</button>
           </div>
+          <button type="button" class="sticky-mode-badge is-single-file" id="stickyModeBadge" title="Klik untuk melompat ke pengaturan Mode Output (Single File vs Static Engine)">📄 MODE AKTIF: SINGLE FILE HTML (BUILD TOTAL)</button>
+          <button type="button" class="a11y-btn" id="btnLockBuilderPage" title="Kunci kembali halaman dengan form password">🔒 Kunci</button>
         </div>
       </div>
     </div>
@@ -2126,6 +2640,8 @@
         </div>
       </div>
 
+      <div class="mode-context-banner is-single-file" id="blok1ModeContextNote"></div>
+
       <div class="card-footer-bar">
         <div class="footer-btn-group">
           <button type="button" class="btn-cek-soal" data-check-block="1">Cek Kelengkapan Blok 1</button>
@@ -2174,6 +2690,8 @@
         <button type="button" class="chip-btn" data-preset-batch="100|35|batch">100 Soal • 3 Gelombang (35 + 35 + 30)</button>
         <button type="button" class="chip-btn" data-preset-batch="100|25|batch">100 Soal • 4 Gelombang (25/batch)</button>
       </div>
+
+      <div class="mode-context-banner is-single-file" id="blok2ModeContextNote" style="margin-top: 0; margin-bottom: 14px;"></div>
 
       <div class="suboptions-panel" id="batchConfigPanel" style="display: none; margin-top: 0; margin-bottom: 16px;">
         <div class="block-sub-heading">
@@ -2448,24 +2966,26 @@
         <strong>Standar Antarmuka Kuis:</strong> Bagian ini memastikan aplikasi kuis interaktif hasil Gemini AI memiliki struktur heading, tombol angka <code>0/N</code>, tombol <code>Peta ([Awal]–[Akhir])</code>, auto-hide header saat scroll, dan timer yang konsisten.
       </div>
 
+      <div class="mode-context-banner is-single-file" id="blok4ModeContextNote" style="margin-top: 0; margin-bottom: 14px;"></div>
+
       <div class="form-grid-2">
         <div class="field-group">
-          <label for="inpHeadingStandar">Format Heading &amp; Subjudul Standar</label>
+          <label for="inpHeadingStandar">Format Heading &amp; Subjudul Standar <span class="engine-role-tag is-hidden" data-engine-role="config">Masuk QUIZ_CONFIG</span></label>
           <textarea id="inpHeadingStandar" rows="2">[inpMapel] Kelas [inpKelas] • Soal Standar [inpPeruntukan] dari  [inpPublishBaseUrl]</textarea>
         </div>
         <div class="field-group">
-          <label for="inpMenuStandar">Tombol &amp; Panel Menu Standar</label>
+          <label for="inpMenuStandar">Tombol &amp; Panel Menu Standar <span class="engine-role-tag is-hidden" data-engine-role="engine">Diatur oleh Engine</span></label>
           <textarea id="inpMenuStandar" rows="3">Tombol angka progres 0/50 (tampilkan angkanya saja tanpa kata 'Terjawab', mis. 0/5 atau 0/50), tombol toggle Peta (1–50) menyesuaikan rentang nomor soal aktif (mis. Peta (46-50), tanpa kata 'Nomor') dengan legenda Belum/Terisi/Benar/Salah/Kurang (kotak Peta wajib dilengkapi tombol tanda X untuk menutupnya kembali serta auto-close otomatis setelah 6 detik), dan tombol hijau Selesai &amp; Koreksi Semua</textarea>
         </div>
       </div>
 
       <div class="field-group">
-        <label for="inpTimerStandar">Spesifikasi Timer &amp; Kotak WAKTU</label>
+        <label for="inpTimerStandar">Spesifikasi Timer &amp; Kotak WAKTU <span class="engine-role-tag is-hidden" data-engine-role="engine">Diatur oleh Engine</span></label>
         <textarea id="inpTimerStandar" rows="3">Countdown mulai saat user mengeklik opsi jawaban pertama, bisa dihentikan/dijeda, dimatikan/direset, tersedia di baris atas, serta kotak WAKTU (bukan 'TIME LEFT') mengambang di posisi default tengah paling bawah layar (bottom-center, horizontal compact) dan bisa digeser — ukuran kecil, background semi-transparan, beri padding-bottom cukup agar tidak menutupi soal terbawah, dan DILARANG menyisakan ruang/margin kosong di sisi kanan untuk timer</textarea>
       </div>
 
       <div class="field-group">
-        <label for="inpFooterHalamanSoal">Teks Baris Terbawah Setiap Halaman Soal (Footer Layar — Semua Mode &amp; Tampilan)</label>
+        <label for="inpFooterHalamanSoal">Teks Baris Terbawah Setiap Halaman Soal (Footer Layar — Semua Mode &amp; Tampilan) <span class="engine-role-tag is-hidden" data-engine-role="config">Masuk QUIZ_CONFIG</span></label>
         <textarea id="inpFooterHalamanSoal" rows="2">Butuh soal latihan test TKA/CPNS, ujian, tryout, ulangan dll. ? Pesan ke WA 08986886061 •  [inpPublishBaseUrl]</textarea>
       </div>
 
@@ -2620,7 +3140,7 @@
 
       <div class="suboptions-panel" id="designOptionsPanel" style="margin-top: 0; margin-bottom: 16px;">
         <div class="block-sub-heading">
-          <span>Kustomisasi Desain &amp; Kenyamanan Belajar Anak</span>
+          <span>Kustomisasi Desain &amp; Kenyamanan Belajar Anak <span class="engine-role-tag is-hidden" data-engine-role="config">Masuk QUIZ_CONFIG</span></span>
         </div>
 
         <div class="preset-chips" style="margin-top: 0; margin-bottom: 12px;">
@@ -2732,7 +3252,7 @@
 
       <div class="form-grid-2">
         <div class="field-group">
-          <label for="inpLayoutAkses">Catatan Tambahan Tata Letak &amp; Cetak A4</label>
+          <label for="inpLayoutAkses">Catatan Tambahan Tata Letak &amp; Cetak A4 <span class="engine-role-tag is-hidden" data-engine-role="engine">Diatur oleh Engine</span></label>
           <textarea id="inpLayoutAkses" rows="3">Terapkan pendekatan CSS Mobile-First (aturan dasar <= 640px terlebih dahulu dengan opsi vertikal penuh, padding nyaman, touch target >= 48px, stimulus/tabel scroll horizontal tanpa overflow halaman), lalu responsivitas nyata Tablet (>= 641px) dan Desktop (>= 1024px) berkontainer lega proporsional (lebar penuh responsif / max-width 1200px dalam rentang 1140px–1280px; DILARANG mengunci max-width sempit 600px–820px di desktop), elemen melayang WAKTU & Peta tetap proporsional dan tidak menutupi isi soal saat resize maupun zoom A-/100%/A+, kontras warna tinggi, dan siap cetak A4 (@media print). Saya juga SUDAH mengupload panduan design html-nya di file: DESIGN-HTML-CSS-BOILER-PLATE-FOR-CONSISTENCY-gemini-code-output.html</textarea>
         </div>
         <div class="field-group">
@@ -2748,7 +3268,18 @@
 
       <div class="suboptions-panel" id="boilerplateExternalPanel">
         <div class="block-sub-heading">
-          <span>Template Boilerplate &amp; External Static CSS / JS / Images (Cangkang Code HTML-CSS-JS)</span>
+          <span>Pemilihan Mode Output &amp; Aset Eksternal (Single File vs Static Engine Hemat Token)</span>
+        </div>
+
+        <div class="mode-switcher-bar" id="modeArchitectureSwitcher" role="group" aria-label="Pilih Mode Output Prompt Builder">
+          <button type="button" class="mode-switch-btn is-active-single" id="btnSelectSingleFileMode">
+            <strong>📄 Mode 1: Single File HTML (Build Total from Zero)</strong>
+            <span>AI membangun seluruh HTML, CSS tema, dan JS mesin kuis secara mandiri di dalam 1 file.</span>
+          </button>
+          <button type="button" class="mode-switch-btn" id="btnSelectStaticEngineMode">
+            <strong>⚡ Mode 2: Static Engine (Hemat Token ~80%)</strong>
+            <span>Prompt ringkas memakai kontrak <code>QUIZ_CONFIG + QUESTIONS</code> dan memanggil CSS/JS statis di GitHub/server Anda.</span>
+          </button>
         </div>
 
         <div class="vertical-options" style="margin-bottom: 12px;">
@@ -2776,15 +3307,15 @@
             <input type="checkbox" class="sub-option-cb" id="chkExternalStaticAssets" />
             <div class="option-text-wrap">
               <strong>Sudah Mengunggah Static CSS &amp; Static JS ke Server / GitHub (External Script &amp; Stylesheet) <span class="suboption-tag">HTML Ringan &amp; Modular</span></strong>
-              <span>Centang jika file static CSS dan static JS mesin kuis sudah diunggah ke server sendiri atau GitHub Pages/CDN, sehingga Gemini AI cukup menautkan URL eksternal lewat <code>&lt;link rel="stylesheet"&gt;</code> dan <code>&lt;script src="..."&gt;</code> tanpa menuliskan ulang kode CSS/JS boilerplate panjang di dalam HTML.</span>
+              <span>Centang jika file static CSS dan static JS mesin kuis sudah diunggah ke server sendiri atau GitHub Pages/CDN, sehingga Gemini AI menautkan URL eksternal lewat <code>&lt;link rel="stylesheet"&gt;</code> dan <code>&lt;script src="..."&gt;</code>.</span>
             </div>
           </label>
 
-          <label class="option-row-card sub-card">
+          <label class="option-row-card sub-card is-sub-inactive" id="staticEngineContractRow">
             <input type="checkbox" class="sub-option-cb" id="chkStaticEngineContractMode" checked />
             <div class="option-text-wrap">
-              <strong>Mode Hemat Token (Kontrak Data <code>QUIZ_CONFIG + QUESTIONS</code>) <span class="suboption-tag">Hemat Token ~80%</span></strong>
-              <span>Saat <em>External Static CSS &amp; JS</em> dicentang, ringkas prompt otomatis menjadi <strong>Kontrak Data</strong> saja (membuang instruksi pembuatan CSS/JS tema, timer, peta, dan zoom yang sudah ditangani <code>quiz-engine.css</code> &amp; <code>quiz-engine.js</code>) dan langsung menyertakan objek <code>window.QUIZ_CONFIG</code> siap pakai sesuai seluruh opsi Blok 1–5 pilihan Anda.</span>
+              <strong>Mode Hemat Token (Kontrak Data <code>QUIZ_CONFIG + QUESTIONS</code>) <span class="suboption-tag" id="staticEngineContractTag">Menunggu Static Engine Aktif</span></strong>
+              <span>Aktif saat opsi <em>Static CSS &amp; Static JS</em> di atas dicentang: meringkas prompt otomatis menjadi <strong>Kontrak Data</strong> saja dan langsung menyertakan objek <code>window.QUIZ_CONFIG</code> siap pakai sesuai seluruh opsi Blok 1–5 pilihan Anda.</span>
             </div>
           </label>
         </div>
@@ -2798,43 +3329,49 @@
           <button type="button" class="chip-btn" id="btnFillGithubEngineUrls" style="background:#dbeafe;color:#1e3a8a;border-color:#93c5fd;">🔗 Isi URL GitHub Otomatis &amp; Aktifkan</button>
         </div>
 
-        <div class="form-grid-3" style="margin-bottom: 8px;">
-          <div class="field-group" style="margin-bottom: 0;">
-            <label for="inpExtCssUrl">Alamat URL Static CSS</label>
+        <div class="form-grid-3" style="margin-bottom: 10px;">
+          <div class="field-group asset-url-field is-dormant-mode" id="extCssFieldWrap" style="margin-bottom: 0;">
+            <label for="inpExtCssUrl">Alamat URL Static CSS <span class="suboption-tag" id="extCssPriorityTag">Opsional</span></label>
             <input
               type="text"
               id="inpExtCssUrl"
               value=""
-              placeholder="https://latihanonline.github.io/assets/quiz-engine.css?v=1"
+              placeholder="Contoh: https://akun-github-anda.github.io/assets/quiz-engine.css?v=1"
             />
+            <div class="url-readiness-note is-muted" id="extCssUrlStatus"></div>
           </div>
-          <div class="field-group" style="margin-bottom: 0;">
-            <label for="inpExtJsUrl">Alamat URL Static JS</label>
+          <div class="field-group asset-url-field is-dormant-mode" id="extJsFieldWrap" style="margin-bottom: 0;">
+            <label for="inpExtJsUrl">Alamat URL Static JS <span class="suboption-tag" id="extJsPriorityTag">Opsional</span></label>
             <input
               type="text"
               id="inpExtJsUrl"
               value=""
-              placeholder="https://latihanonline.github.io/assets/quiz-engine.js?v=1"
+              placeholder="Contoh: https://akun-github-anda.github.io/assets/quiz-engine.js?v=1"
             />
+            <div class="url-readiness-note is-muted" id="extJsUrlStatus"></div>
           </div>
-          <div class="field-group" style="margin-bottom: 0;">
-            <label for="inpExtImgBaseUrl">Alamat URL Folder Images</label>
+          <div class="field-group asset-url-field" id="extImgFieldWrap" style="margin-bottom: 0;">
+            <label for="inpExtImgBaseUrl">Alamat URL Folder Images (Opsional)</label>
             <input
               type="text"
               id="inpExtImgBaseUrl"
               value=""
-              placeholder="https://domain.com/assets/images/"
+              placeholder="Contoh: https://raw.githubusercontent.com/<user>/<repo>/main/images/"
             />
+            <div class="url-readiness-note is-muted" id="extImgUrlStatus"></div>
           </div>
         </div>
-        <p class="small-note" id="staticEngineStatusNote" style="margin: 0; padding: 8px 10px; border-radius: 8px; background: #f8fafc; border: 1px solid #cbd5e1;">
-          Status saat ini: <strong>Mode Standar (Single File HTML+CSS+JS Lengkap)</strong>. Unduh <code>quiz-engine.css</code> &amp; <code>quiz-engine.js</code>, unggah ke GitHub Pages (mis. folder <code>/assets/</code>), lalu klik <strong>Isi URL GitHub Otomatis &amp; Aktifkan</strong> untuk beralih ke mode hemat token.
+
+        <div class="callout-box" id="staticEngineFinalTagsPreview" style="display: none; margin: 0 0 10px 0; word-break: break-all;"></div>
+
+        <p class="small-note" id="staticEngineStatusNote" style="margin: 0; padding: 9px 11px; border-radius: 8px; background: #eff6ff; border: 1.5px solid #93c5fd; color: #1e3a8a;">
+          Aktif — Prompt di Blok 6 akan meminta AI membuat seluruh HTML, CSS, dan JS kuis secara mandiri di satu file.
         </p>
       </div>
 
       <div class="suboptions-panel" id="printWatermarkPanel">
         <div class="block-sub-heading">
-          <span>Custom Printing Watermark Header &amp; Footer (<code>@media print</code> &amp; <code>@page</code> untuk Ctrl+P / Save as PDF)</span>
+          <span>Custom Printing Watermark Header &amp; Footer (<code>@media print</code> &amp; <code>@page</code> untuk Ctrl+P / Save as PDF) <span class="engine-role-tag is-hidden" data-engine-role="config">Masuk QUIZ_CONFIG</span></span>
         </div>
 
         <div class="vertical-options" style="margin-bottom: 12px;">
@@ -3164,6 +3701,9 @@ height="0" width="0" style="display:none;visibility:hidden"&gt;&lt;/iframe&gt;&l
 
     <!-- Blok 6: Hasil Kombinasi Prompt Siap Salin -->
     <section class="section-card prompt-preview-col" id="sec-6">
+      <div class="mode-context-banner is-single-file" id="promptModeBanner" style="margin-top: 0; margin-bottom: 10px;">
+        <strong>Mode Output Saat Ini:</strong> Single File HTML Lengkap (Build Total from Zero).
+      </div>
       <div class="prompt-resize-wrap" id="promptResizeWrap">
         <pre class="prompt-output-pre" id="promptOutputBox"></pre>
         <div
@@ -3493,13 +4033,18 @@ height="0" width="0" style="display:none;visibility:hidden"&gt;&lt;/iframe&gt;&l
         selStep.value = String(clampedStep);
 
         const active = waves[clampedStep - 1];
+        const isStaticContractOn =
+          document.getElementById("chkExternalStaticAssets").checked &&
+          Boolean(document.getElementById("chkStaticEngineContractMode")?.checked);
         if (active && hintEl) {
           if (active.step === 1) {
-            hintEl.innerHTML =
-              `<strong>Cara Pakai Gelombang 1:</strong> Salin prompt &amp; unggah kisi-kisi ke Gemini AI untuk menghasilkan <strong>1 file HTML lengkap</strong> (Timer + tombol Peta 1–${total}) berisi soal <strong>Nomor ${active.start}–${active.end}</strong> saja. Setelah selesai, ganti ke <em>Gelombang 2</em>.`;
+            hintEl.innerHTML = isStaticContractOn
+              ? `<strong>Cara Pakai Gelombang 1 (Mode Static Engine):</strong> Salin prompt &amp; unggah kisi-kisi ke Gemini AI untuk menghasilkan <strong>HTML ringan</strong> (memanggil <code>quiz-engine.css</code>/<code>.js</code> + objek <code>QUIZ_CONFIG</code>) berisi array <code>window.QUESTIONS</code> <strong>Nomor ${active.start}–${active.end}</strong> saja. Pastikan struktur objek tetap mengikuti kontrak skema. Setelah selesai, ganti ke <em>Gelombang 2</em>.`
+              : `<strong>Cara Pakai Gelombang 1:</strong> Salin prompt &amp; unggah kisi-kisi ke Gemini AI untuk menghasilkan <strong>1 file HTML lengkap</strong> (Timer + tombol Peta 1–${total}) berisi soal <strong>Nomor ${active.start}–${active.end}</strong> saja. Setelah selesai, ganti ke <em>Gelombang 2</em>.`;
           } else {
-            hintEl.innerHTML =
-              `<strong>Cara Pakai Gelombang ${active.step}:</strong> Salin prompt ini lalu unggah/tempelkan bersama <strong>file HTML hasil Gelombang ${active.step - 1}</strong> dan kisi-kisi agar Gemini AI menambahkan soal <strong>Nomor ${active.start}–${active.end}</strong> ke dalam file HTML yang sama (1 timer terpadu).`;
+            hintEl.innerHTML = isStaticContractOn
+              ? `<strong>Cara Pakai Gelombang ${active.step} (Mode Static Engine):</strong> Salin prompt ini lalu unggah bersama <strong>file HTML hasil Gelombang ${active.step - 1}</strong> dan kisi-kisi agar Gemini AI menambahkan soal <strong>Nomor ${active.start}–${active.end}</strong> ke dalam array <code>window.QUESTIONS</code> sesuai kontrak skema.`
+              : `<strong>Cara Pakai Gelombang ${active.step}:</strong> Salin prompt ini lalu unggah/tempelkan bersama <strong>file HTML hasil Gelombang ${active.step - 1}</strong> dan kisi-kisi agar Gemini AI menambahkan soal <strong>Nomor ${active.start}–${active.end}</strong> ke dalam file HTML yang sama (1 timer terpadu).`;
           }
         }
       }
@@ -3679,23 +4224,30 @@ height="0" width="0" style="display:none;visibility:hidden"&gt;&lt;/iframe&gt;&l
         ].join("\n");
 
         const batchLines = [];
+        const isStaticContractBatch = externalStaticAssets && staticEngineContractMode;
         if (batchInfo.mode === "batch") {
-          batchLines.push(`MODE GENERATE BERTAHAP / GELOMBANG (ANTI-HALUSINASI — TETAP 1 FILE HTML TERPADU):`);
+          batchLines.push(
+            isStaticContractBatch
+              ? `MODE GENERATE BERTAHAP / GELOMBANG (MODE STATIC ENGINE — FOKUS KONTRAK DATA QUESTIONS):`
+              : `MODE GENERATE BERTAHAP / GELOMBANG (ANTI-HALUSINASI — TETAP 1 FILE HTML TERPADU):`
+          );
           if (batchInfo.step === 1) {
             batchLines.push(
               `- [GELOMBANG 1 DARI ${batchInfo.totalSteps} — FOKUS NOMOR ${batchInfo.start} s.d. ${batchInfo.end}]:`,
-              `  * Bangun kerangka lengkap aplikasi web kuis dalam 1 file HTML + CSS + JS (Header, tombol angka '0/${jumlahSoal}' & 'Peta' sesuai Standar Menu di bawah, countdown timer terpadu ${durasi} menit, dan mesin koreksi otomatis).`,
-              `  * Simpan daftar soal dalam satu struktur array JS bersih (const QUESTIONS = [ ... ];), lalu pada GELOMBANG 1 ini WAJIB ISI LENGKAP HANYA Soal Nomor ${batchInfo.start} hingga ${batchInfo.end} saja.`,
-              `  * Di akhir array QUESTIONS, tulis penanda komentar: // [GELOMBANG BERIKUTNYA: TAMBAHKAN SOAL NOMOR ${batchInfo.end + 1}–${jumlahSoal} DI SINI]`,
+              isStaticContractBatch
+                ? `  * Bangun kerangka HTML ringan sesuai pola KERANGKA HTML WAJIB di bawah (<head> SEO/GTM + <link> CSS engine + <div id="quizAppRoot"></div> + window.QUIZ_CONFIG + <script> pemanggil JS engine). Karena CSS/JS engine sudah eksternal, fokuskan kapasitas output untuk kualitas soal.`
+                : `  * Bangun kerangka lengkap aplikasi web kuis dalam 1 file HTML + CSS + JS (Header, tombol angka '0/${jumlahSoal}' & 'Peta' sesuai Standar Menu di bawah, countdown timer terpadu ${durasi} menit, dan mesin koreksi otomatis).`,
+              `  * Simpan daftar soal dalam array JS bersih (${isStaticContractBatch ? "window.QUESTIONS" : "const QUESTIONS"} = [ ... ];), lalu pada GELOMBANG 1 ini WAJIB ISI LENGKAP HANYA Soal Nomor ${batchInfo.start} hingga ${batchInfo.end} saja sesuai kontrak properti soal.`,
+              `  * Di akhir array ${isStaticContractBatch ? "window.QUESTIONS" : "QUESTIONS"}, tulis penanda komentar: // [GELOMBANG BERIKUTNYA: TAMBAHKAN SOAL NOMOR ${batchInfo.end + 1}–${jumlahSoal} DI SINI]`,
               `  * DILARANG KERAS menulis soal dummy, placeholder, atau komentar 'dan seterusnya' untuk Nomor ${batchInfo.start}–${batchInfo.end}, dan JANGAN memaksakan membuat Nomor ${batchInfo.end + 1}–${jumlahSoal} pada respons ini agar kualitas wacana, indikator, dan kunci jawaban tetap 100% akurat tanpa terpotong.`
             );
           } else {
             batchLines.push(
               `- [GELOMBANG ${batchInfo.step} DARI ${batchInfo.totalSteps} — FOKUS NOMOR ${batchInfo.start} s.d. ${batchInfo.end}]:`,
               `  * Saya melampirkan/menyertakan kode file HTML hasil Gelombang sebelumnya (berisi soal Nomor 1–${batchInfo.start - 1}) beserta file kisi-kisi.`,
-              `  * Tugas Anda pada GELOMBANG ${batchInfo.step} ini adalah menghasilkan butir soal Nomor ${batchInfo.start} hingga ${batchInfo.end} secara LENGKAP (100% baru, sesuai bentuk soal & wording indikator kisi-kisi pada nomor tersebut) mengikuti persis skema objek JS pada array QUESTIONS di file HTML sebelumnya.`,
-              `  * Gabungkan/sisipkan objek soal Nomor ${batchInfo.start}–${batchInfo.end} tersebut ke dalam array QUESTIONS pada posisi komentar penanda gelombang sebelumnya (JANGAN mengubah atau meringkas soal Nomor 1–${batchInfo.start - 1} yang sudah jadi), sehingga seluruh paket soal tetap berada dalam 1 file HTML dengan 1 timer dan tombol 'Peta (1–${jumlahSoal})' yang utuh.`,
-              `  * Jika panjang kode gabungan berisiko terpotong batas output, keluarkan blok kode JS objek soal Nomor ${batchInfo.start}–${batchInfo.end} yang siap ditempelkan ke array QUESTIONS secara utuh tanpa satu pun placeholder.`
+              `  * Tugas Anda pada GELOMBANG ${batchInfo.step} ini adalah menghasilkan butir soal Nomor ${batchInfo.start} hingga ${batchInfo.end} secara LENGKAP (100% baru, sesuai bentuk soal & wording indikator kisi-kisi pada nomor tersebut) mengikuti persis skema objek JS pada array ${isStaticContractBatch ? "window.QUESTIONS" : "QUESTIONS"} di file HTML sebelumnya.`,
+              `  * Gabungkan/sisipkan objek soal Nomor ${batchInfo.start}–${batchInfo.end} tersebut ke dalam array ${isStaticContractBatch ? "window.QUESTIONS" : "QUESTIONS"} pada posisi komentar penanda gelombang sebelumnya (JANGAN mengubah atau meringkas soal Nomor 1–${batchInfo.start - 1} yang sudah jadi), sehingga seluruh paket soal tetap utuh.`,
+              `  * Jika panjang kode gabungan berisiko terpotong batas output, keluarkan blok kode JS objek soal Nomor ${batchInfo.start}–${batchInfo.end} yang siap ditempelkan ke array ${isStaticContractBatch ? "window.QUESTIONS" : "QUESTIONS"} secara utuh tanpa satu pun placeholder.`
             );
           }
         }
@@ -4829,7 +5381,7 @@ height="0" width="0" style="display:none;visibility:hidden"&gt;&lt;/iframe&gt;&l
                   ];
                 })()
               : []),
-            ...(uploadedBoilerplate || externalStaticAssets
+            ...(uploadedBoilerplate || externalStaticAssets || extImgBaseUrl
               ? [
                   "",
                   "TEMPLATE BOILERPLATE & EXTERNAL STATIC CSS/JS/IMAGES (CANGKANG CODE HTML-CSS-JS):",
@@ -4852,6 +5404,10 @@ height="0" width="0" style="display:none;visibility:hidden"&gt;&lt;/iframe&gt;&l
                         extImgBaseUrl
                           ? `  * URL Folder / Base Images: gunakan basis URL "${extImgBaseUrl}" untuk seluruh aset gambar/ikon statis umum yang dirujuk cangkang (kecuali gambar soal bernomor yang memakai path khusus GitHub Raw di atas jika ikut diaktifkan).`
                           : "  * URL Folder / Base Images: ikuti aturan path gambar pada bagian gambar/aset di atas."
+                      ]
+                    : extImgBaseUrl
+                    ? [
+                        `- Basis URL Folder Gambar Umum: gunakan "${extImgBaseUrl}" untuk seluruh aset gambar/ikon statis umum (kecuali gambar soal bernomor GitHub Raw di atas jika ikut diaktifkan).`
                       ]
                     : [])
                 ]
@@ -5320,37 +5876,332 @@ height="0" width="0" style="display:none;visibility:hidden"&gt;&lt;/iframe&gt;&l
         previewEl.appendChild(codeFile);
       }
 
-      function syncStaticEngineStatusBadge() {
-        const badgeEl = document.getElementById("staticEngineStatusNote");
-        if (!badgeEl) return;
-        const extOn = document.getElementById("chkExternalStaticAssets").checked;
-        const contractOn = document.getElementById("chkStaticEngineContractMode")?.checked;
-        if (extOn && contractOn) {
-          badgeEl.style.background = "#dcfce7";
-          badgeEl.style.borderColor = "#86efac";
-          badgeEl.style.color = "#166534";
-          badgeEl.innerHTML =
-            "Status aktif: <strong>⚡ Mode Static Engine (Hemat Token — Kontrak Data QUIZ_CONFIG + QUESTIONS)</strong>. Prompt otomatis ringkas dan langsung menyertakan JSON konfigurasi sesuai semua opsi Blok 1–5.";
-        } else if (extOn) {
-          badgeEl.style.background = "#dbeafe";
-          badgeEl.style.borderColor = "#93c5fd";
-          badgeEl.style.color = "#1e3a8a";
-          badgeEl.innerHTML =
-            "Status aktif: <strong>External Static CSS/JS (Prompt Lengkap)</strong>. Centang <em>Mode Hemat Token</em> di atas jika ingin meringkas prompt ke format Kontrak Data saja.";
-        } else {
-          badgeEl.style.background = "#f8fafc";
-          badgeEl.style.borderColor = "#cbd5e1";
-          badgeEl.style.color = "#334155";
-          badgeEl.innerHTML =
-            "Status saat ini: <strong>Mode Standar (Single File HTML+CSS+JS Lengkap)</strong>. Unduh <code>quiz-engine.css</code> &amp; <code>quiz-engine.js</code>, unggah ke GitHub Pages (mis. folder <code>/assets/</code>), lalu klik <strong>Isi URL GitHub Otomatis &amp; Aktifkan</strong> untuk beralih ke mode hemat token.";
+      function evaluateStaticAssetUrl(rawUrl, kind, pubBaseUrl) {
+        const trimmed = String(rawUrl || "").trim();
+        const cleanPub = String(pubBaseUrl || DEFAULT_PUBLISH_BASE_URL).trim().replace(/\/+$/, "");
+        if (kind === "img") {
+          if (!trimmed) {
+            return {
+              hasWarning: false,
+              statusClass: "is-muted",
+              message: "Opsional (kosongkan jika sudah memakai Path GitHub Raw di bawah)."
+            };
+          }
+          if (/domain\.com|example\.com|<user>|<repo>/i.test(trimmed)) {
+            return {
+              hasWarning: true,
+              statusClass: "is-warn",
+              message: "⚠ Masih berupa URL contoh — ganti dengan URL folder gambar milik Anda."
+            };
+          }
+          return {
+            hasWarning: false,
+            statusClass: "is-ok",
+            message: "✓ URL folder gambar siap dipakai."
+          };
         }
+
+        const assetFile = kind === "css" ? "quiz-engine.css" : "quiz-engine.js";
+        const fallbackUrl = `${cleanPub}/assets/${assetFile}?v=1`;
+        if (!trimmed) {
+          return {
+            hasWarning: true,
+            statusClass: "is-warn",
+            resolvedUrl: fallbackUrl,
+            message: `⚠ Kolom kosong — sementara memakai fallback: ${fallbackUrl}`
+          };
+        }
+        if (/domain\.com|example\.com|akun-github-anda|<user>|<repo>/i.test(trimmed)) {
+          return {
+            hasWarning: true,
+            statusClass: "is-warn",
+            resolvedUrl: trimmed,
+            message: "⚠ Masih memakai URL contoh — ganti dengan domain/repo GitHub Pages Anda."
+          };
+        }
+        if (/\?v=\s*(?:&|$)/i.test(trimmed) || !/[?&]v=[A-Za-z0-9._-]+/i.test(trimmed)) {
+          return {
+            hasWarning: true,
+            statusClass: "is-warn",
+            resolvedUrl: trimmed,
+            message: "⚠ Parameter versi ?v= kosong/belum ada — tambahkan mis. ?v=1 agar cache aman."
+          };
+        }
+        try {
+          const pubHost = new URL(cleanPub).host;
+          const urlHost = new URL(trimmed).host;
+          if (pubHost && urlHost && pubHost !== urlHost && /latihanonline\.github\.io/i.test(urlHost)) {
+            return {
+              hasWarning: true,
+              statusClass: "is-warn",
+              resolvedUrl: trimmed,
+              message: `⚠ Masih menunjuk ke ${urlHost}, belum ke Target URL (${pubHost}). Klik Isi URL GitHub Otomatis.`
+            };
+          }
+        } catch (e) {}
+        return {
+          hasWarning: false,
+          statusClass: "is-ok",
+          resolvedUrl: trimmed,
+          message: `✓ Siap dipakai: ${trimmed}`
+        };
+      }
+
+      function getCurrentOutputArchitecture() {
+        const extOn = Boolean(document.getElementById("chkExternalStaticAssets")?.checked);
+        const contractOn = Boolean(document.getElementById("chkStaticEngineContractMode")?.checked);
+        if (extOn && contractOn) return "static_engine";
+        if (extOn) return "external_full";
+        return "single_file";
+      }
+
+      function syncModeIndicator() {
+        const mode = getCurrentOutputArchitecture();
+        const extOn = mode !== "single_file";
+        const isStaticEngine = mode === "static_engine";
+        const isExternalFull = mode === "external_full";
+        const pubBase =
+          (document.getElementById("inpPublishBaseUrl")?.value.trim() || DEFAULT_PUBLISH_BASE_URL).replace(/\/+$/, "");
+
+        const cssCheck = evaluateStaticAssetUrl(document.getElementById("inpExtCssUrl")?.value, "css", pubBase);
+        const jsCheck = evaluateStaticAssetUrl(document.getElementById("inpExtJsUrl")?.value, "js", pubBase);
+        const imgCheck = evaluateStaticAssetUrl(document.getElementById("inpExtImgBaseUrl")?.value, "img", pubBase);
+        const anyUrlWarning = extOn && (cssCheck.hasWarning || jsCheck.hasWarning || imgCheck.hasWarning);
+
+        let cssHostLabel = "quiz-engine.css";
+        let jsHostLabel = "quiz-engine.js";
+        try {
+          const cu = new URL(cssCheck.resolvedUrl);
+          cssHostLabel = `${cu.hostname}${cu.pathname.split("/").pop() ? "/" + cu.pathname.split("/").pop() : ""}`;
+        } catch (e) {}
+        try {
+          const ju = new URL(jsCheck.resolvedUrl);
+          jsHostLabel = `${ju.hostname}${ju.pathname.split("/").pop() ? "/" + ju.pathname.split("/").pop() : ""}`;
+        } catch (e) {}
+
+        // 1. Sticky Mode Badge di bilah atas
+        const stickyBadge = document.getElementById("stickyModeBadge");
+        if (stickyBadge) {
+          stickyBadge.className = "sticky-mode-badge";
+          if (isStaticEngine) {
+            stickyBadge.classList.add("is-static-engine");
+            stickyBadge.textContent = `⚡ MODE AKTIF: STATIC ENGINE (HEMAT TOKEN) • ${cssHostLabel} & ${jsHostLabel.split("/").pop()}`;
+          } else if (isExternalFull) {
+            stickyBadge.classList.add("is-external-full");
+            stickyBadge.textContent = `🔗 MODE AKTIF: EXTERNAL CSS/JS (PROMPT LENGKAP)`;
+          } else {
+            stickyBadge.classList.add("is-single-file");
+            stickyBadge.textContent = `📄 MODE AKTIF: SINGLE FILE HTML (BUILD TOTAL)`;
+          }
+          if (anyUrlWarning) {
+            stickyBadge.classList.add("has-url-warning");
+          }
+        }
+
+        // 2. Switcher 2 tombol & status sub-checkbox kontrak di Blok 5
+        const btnSingle = document.getElementById("btnSelectSingleFileMode");
+        const btnStatic = document.getElementById("btnSelectStaticEngineMode");
+        if (btnSingle) {
+          btnSingle.classList.toggle("is-active-single", !extOn);
+        }
+        if (btnStatic) {
+          btnStatic.classList.toggle("is-active-static", isStaticEngine);
+        }
+
+        const contractCb = document.getElementById("chkStaticEngineContractMode");
+        const contractRow = document.getElementById("staticEngineContractRow");
+        const contractTag = document.getElementById("staticEngineContractTag");
+        if (contractCb) {
+          contractCb.disabled = !extOn;
+        }
+        if (contractRow) {
+          contractRow.classList.toggle("is-sub-inactive", !extOn);
+        }
+        if (contractTag) {
+          contractTag.textContent = !extOn
+            ? "Menunggu Static Engine Aktif"
+            : isStaticEngine
+            ? "Aktif (Hemat Token ~80%)"
+            : "Nonaktif (Prompt Lengkap)";
+        }
+
+        const panelEl = document.getElementById("boilerplateExternalPanel");
+        if (panelEl) {
+          panelEl.classList.toggle("is-static-engine-active", isStaticEngine);
+        }
+
+        // 3. Prioritas visual & validasi 3 URL aset
+        const cssWrap = document.getElementById("extCssFieldWrap");
+        const jsWrap = document.getElementById("extJsFieldWrap");
+        const imgWrap = document.getElementById("extImgFieldWrap");
+        const cssTag = document.getElementById("extCssPriorityTag");
+        const jsTag = document.getElementById("extJsPriorityTag");
+        const cssStatusEl = document.getElementById("extCssUrlStatus");
+        const jsStatusEl = document.getElementById("extJsUrlStatus");
+        const imgStatusEl = document.getElementById("extImgUrlStatus");
+
+        [
+          { wrap: cssWrap, tag: cssTag, statusEl: cssStatusEl, check: cssCheck },
+          { wrap: jsWrap, tag: jsTag, statusEl: jsStatusEl, check: jsCheck }
+        ].forEach(({ wrap, tag, statusEl, check }) => {
+          if (wrap) {
+            wrap.classList.remove("is-priority-active", "is-priority-warn", "is-dormant-mode");
+            if (!extOn) {
+              wrap.classList.add("is-dormant-mode");
+            } else if (check.hasWarning) {
+              wrap.classList.add("is-priority-warn");
+            } else {
+              wrap.classList.add("is-priority-active");
+            }
+          }
+          if (tag) {
+            tag.textContent = !extOn ? "Nonaktif di Single File" : check.hasWarning ? "Periksa URL" : "Wajib • Siap";
+          }
+          if (statusEl) {
+            statusEl.className = "url-readiness-note";
+            if (!extOn) {
+              statusEl.classList.add("is-muted");
+              statusEl.textContent = "⏸ Tidak dipakai pada Mode Single File (isian tetap tersimpan).";
+            } else {
+              statusEl.classList.add(check.statusClass);
+              statusEl.textContent = check.message;
+            }
+          }
+        });
+
+        if (imgWrap) {
+          imgWrap.classList.remove("is-priority-active", "is-priority-warn", "is-dormant-mode");
+          if (extOn && imgCheck.hasWarning) {
+            imgWrap.classList.add("is-priority-warn");
+          } else if (extOn && document.getElementById("inpExtImgBaseUrl")?.value.trim()) {
+            imgWrap.classList.add("is-priority-active");
+          }
+        }
+        if (imgStatusEl) {
+          imgStatusEl.className = `url-readiness-note ${imgCheck.statusClass}`;
+          imgStatusEl.textContent = imgCheck.message;
+        }
+
+        // 4. Preview tag <link> & <script> final yang akan masuk prompt
+        const finalTagsEl = document.getElementById("staticEngineFinalTagsPreview");
+        if (finalTagsEl) {
+          if (!extOn) {
+            finalTagsEl.style.display = "none";
+            finalTagsEl.textContent = "";
+          } else {
+            finalTagsEl.style.display = "block";
+            finalTagsEl.textContent = "";
+            const titleStrong = document.createElement("strong");
+            titleStrong.textContent = "Tag URL Final yang Akan Disisipkan ke HTML Output:";
+            finalTagsEl.appendChild(titleStrong);
+            finalTagsEl.appendChild(document.createElement("br"));
+            const linkCode = document.createElement("code");
+            linkCode.textContent = `<link rel="stylesheet" href="${cssCheck.resolvedUrl}" />`;
+            finalTagsEl.appendChild(linkCode);
+            finalTagsEl.appendChild(document.createElement("br"));
+            const scriptCode = document.createElement("code");
+            scriptCode.textContent = `<script src="${jsCheck.resolvedUrl}" defer></` + `script>`;
+            finalTagsEl.appendChild(scriptCode);
+          }
+        }
+
+        // 5. Single Source of Truth untuk #staticEngineStatusNote
+        const badgeEl = document.getElementById("staticEngineStatusNote");
+        if (badgeEl) {
+          if (isStaticEngine) {
+            badgeEl.style.background = anyUrlWarning ? "#fffbeb" : "#dcfce7";
+            badgeEl.style.borderColor = anyUrlWarning ? "#f59e0b" : "#86efac";
+            badgeEl.style.color = anyUrlWarning ? "#92400e" : "#166534";
+            badgeEl.innerHTML = anyUrlWarning
+              ? "<strong>Static Engine Aktif</strong> — Prompt di Blok 6 akan mencetak kerangka ringkas + <code>QUIZ_CONFIG</code> + <code>QUESTIONS</code> menggunakan CSS &amp; JS eksternal. <em>(Periksa peringatan URL/versi ?v= di atas agar aset termuat tepat.)</em>"
+              : "<strong>Static Engine Aktif</strong> — Prompt di Blok 6 akan mencetak kerangka ringkas + <code>QUIZ_CONFIG</code> + <code>QUESTIONS</code> menggunakan CSS &amp; JS eksternal.";
+          } else if (isExternalFull) {
+            badgeEl.style.background = "#e0f2fe";
+            badgeEl.style.borderColor = "#38bdf8";
+            badgeEl.style.color = "#075985";
+            badgeEl.innerHTML =
+              "<strong>Mode Hybrid External CSS/JS Aktif</strong> — Prompt di Blok 6 tetap mencetak spesifikasi lengkap sambil menautkan CSS &amp; JS eksternal di atas.";
+          } else {
+            badgeEl.style.background = "#eff6ff";
+            badgeEl.style.borderColor = "#93c5fd";
+            badgeEl.style.color = "#1e3a8a";
+            badgeEl.innerHTML =
+              "<strong>Mode Single File Aktif</strong> — Prompt di Blok 6 akan meminta AI membuat seluruh HTML, CSS, dan JS kuis secara mandiri di satu file.";
+          }
+        }
+
+        // 6. Catatan Adaptasi Blok 1, Blok 2, Blok 4 & Tag Peran Engine/Config
+        const b1Note = document.getElementById("blok1ModeContextNote");
+        if (b1Note) {
+          b1Note.className = `mode-context-banner ${isStaticEngine ? "is-static-engine" : isExternalFull ? "is-external-full" : "is-single-file"}`;
+          b1Note.innerHTML = isStaticEngine
+            ? "<strong>⚡ Mode Static Engine Aktif:</strong> Semua identitas, durasi, &amp; aturan sesi ujian di Blok 1 tetap dipertahankan dan langsung dikompilasi ke JSON <code>window.QUIZ_CONFIG</code>."
+            : "<strong>📄 Mode Single File Aktif:</strong> Semua identitas, durasi, &amp; aturan sesi di Blok 1 menjadi parameter utama untuk merakit 1 file HTML kuis penuh dari nol.";
+        }
+
+        const b2Note = document.getElementById("blok2ModeContextNote");
+        if (b2Note) {
+          b2Note.className = `mode-context-banner ${isStaticEngine ? "is-static-engine" : isExternalFull ? "is-external-full" : "is-single-file"}`;
+          b2Note.innerHTML = isStaticEngine
+            ? "<strong>⚡ Mode Static Engine + Gelombang/Model Soal:</strong> Beban CSS/JS sudah dipindah ke aset induk sehingga tiap gelombang lebih leluasa menghasilkan data <code>window.QUESTIONS</code> yang akurat; pastikan struktur objek soal mengikuti kontrak skema."
+            : "<strong>📄 Mode Single File + Gelombang/Model Soal:</strong> Gelombang 1 membangun kerangka HTML+CSS+JS lengkap dan soal awal; Gelombang 2+ menambahkan nomor berikutnya ke array <code>QUESTIONS</code>.";
+        }
+
+        const b4Note = document.getElementById("blok4ModeContextNote");
+        if (b4Note) {
+          b4Note.className = `mode-context-banner ${isStaticEngine ? "is-static-engine" : isExternalFull ? "is-external-full" : "is-single-file"}`;
+          b4Note.innerHTML = isStaticEngine
+            ? "<strong>⚡ Mode Static Engine di Blok 4:</strong> Tata letak tombol <code>Peta</code>, auto-hide header, kotak <code>WAKTU</code>, dan tombol <code>CEK</code> sudah dikendalikan oleh <code>quiz-engine.css</code> &amp; <code>quiz-engine.js</code> induk; opsi Anda di sini masuk sebagai konfigurasi <code>window.QUIZ_CONFIG</code>."
+            : "<strong>📄 Mode Single File di Blok 4:</strong> Seluruh spesifikasi heading, menu, auto-hide header, timer <code>WAKTU</code>, tombol <code>CEK</code>, Shopee, Google <code>G</code>, &amp; analitik ditulis menjadi instruksi kode CSS/JS langsung di 1 file HTML.";
+        }
+
+        document.querySelectorAll(".engine-role-tag[data-engine-role]").forEach((tagEl) => {
+          const role = tagEl.getAttribute("data-engine-role");
+          tagEl.classList.remove("is-engine", "is-config", "is-hidden");
+          if (!isStaticEngine) {
+            tagEl.classList.add("is-hidden");
+            return;
+          }
+          if (role === "engine") {
+            tagEl.classList.add("is-engine");
+            tagEl.textContent = "Diatur oleh Engine";
+          } else {
+            tagEl.classList.add("is-config");
+            tagEl.textContent = "Masuk QUIZ_CONFIG";
+          }
+        });
+
+        // 7. Header Ringkas Konfirmasi di Blok 6 (Hasil Prompt)
+        const promptBanner = document.getElementById("promptModeBanner");
+        if (promptBanner) {
+          promptBanner.className = `mode-context-banner ${isStaticEngine ? "is-static-engine" : isExternalFull ? "is-external-full" : "is-single-file"}`;
+          if (anyUrlWarning) {
+            promptBanner.classList.add("has-url-warning");
+          }
+          if (isStaticEngine) {
+            promptBanner.innerHTML = anyUrlWarning
+              ? `<strong>Mode Output Saat Ini: ⚡ Static Engine (Kontrak Data QUIZ_CONFIG + QUESTIONS)</strong><br /><span>CSS/JS eksternal tertaut, namun ada peringatan URL/versi <code>?v=</code> di Blok 5 yang sebaiknya dicek sebelum menyalin.</span>`
+              : `<strong>Mode Output Saat Ini: ⚡ Static Engine (Kontrak Data QUIZ_CONFIG + QUESTIONS)</strong><br /><span>Siap disalin — menautkan <code>${cssHostLabel}</code> &amp; <code>${jsHostLabel.split("/").pop()}</code>.</span>`;
+          } else if (isExternalFull) {
+            promptBanner.innerHTML =
+              "<strong>Mode Output Saat Ini: 🔗 Hybrid External CSS/JS (Prompt Lengkap)</strong><br /><span>Instruksi penuh dicetak dengan tautan stylesheet &amp; script eksternal.</span>";
+          } else {
+            promptBanner.innerHTML =
+              "<strong>Mode Output Saat Ini: 📄 Single File HTML Lengkap (Build Total from Zero)</strong><br /><span>AI akan membuat seluruh HTML, CSS, JS, dan soal mandiri di satu file.</span>";
+          }
+        }
+      }
+
+      function syncStaticEngineStatusBadge() {
+        syncModeIndicator();
       }
 
       function updatePromptOutput() {
         autoResizeAllTextareas();
         syncAllClearButtons();
         updateGhRawUrlPreview();
-        syncStaticEngineStatusBadge();
+        syncModeIndicator();
+        syncBatchOptionsUI();
         document.getElementById("promptOutputBox").textContent = buildPromptText();
         if (!isRestoringFormState) {
           saveFormStateToStorage();
@@ -5455,6 +6306,14 @@ height="0" width="0" style="display:none;visibility:hidden"&gt;&lt;/iframe&gt;&l
         });
       }
 
+      function shouldAutofillAssetUrl(rawVal) {
+        const v = String(rawVal || "").trim();
+        if (!v) return true;
+        if (/domain\.com|example\.com|akun-github-anda|<user>|<repo>/i.test(v)) return true;
+        if (/^https:\/\/latihanonline\.github\.io\/assets\/quiz-engine\.(css|js)(\?v=\d*)?$/i.test(v)) return true;
+        return false;
+      }
+
       function activateStaticEnginePreset(jumpToPanel = false) {
         const pubBase = (document.getElementById("inpPublishBaseUrl").value.trim() || DEFAULT_PUBLISH_BASE_URL).replace(/\/+$/, "");
         document.getElementById("chkExternalStaticAssets").checked = true;
@@ -5462,17 +6321,52 @@ height="0" width="0" style="display:none;visibility:hidden"&gt;&lt;/iframe&gt;&l
         if (contractCb) contractCb.checked = true;
         const cssInp = document.getElementById("inpExtCssUrl");
         const jsInp = document.getElementById("inpExtJsUrl");
-        if (cssInp && !cssInp.value.trim()) cssInp.value = `${pubBase}/assets/quiz-engine.css?v=1`;
-        if (jsInp && !jsInp.value.trim()) jsInp.value = `${pubBase}/assets/quiz-engine.js?v=1`;
+        if (cssInp && shouldAutofillAssetUrl(cssInp.value)) cssInp.value = `${pubBase}/assets/quiz-engine.css?v=1`;
+        if (jsInp && shouldAutofillAssetUrl(jsInp.value)) jsInp.value = `${pubBase}/assets/quiz-engine.js?v=1`;
         syncAllClearButtons();
         updatePromptOutput();
         if (jumpToPanel) {
           const panel = document.getElementById("boilerplateExternalPanel");
-          if (panel) panel.scrollIntoView({ behavior: "smooth", block: "center" });
+          if (panel) {
+            panel.scrollIntoView({ behavior: "smooth", block: "center" });
+            panel.classList.add("is-pulse-highlight");
+            setTimeout(() => panel.classList.remove("is-pulse-highlight"), 1400);
+          }
         }
         if (typeof showFlashAlert === "function") {
           showFlashAlert("⚡ Mode Static Engine (Hemat Token) aktif! Prompt kini memakai kontrak QUIZ_CONFIG + QUESTIONS.");
         }
+      }
+
+      function switchToSingleFileMode() {
+        document.getElementById("chkExternalStaticAssets").checked = false;
+        syncAllClearButtons();
+        updatePromptOutput();
+        if (typeof showFlashAlert === "function") {
+          showFlashAlert("📄 Mode Single File HTML (Build Total) aktif! URL aset tersimpan di form.");
+        }
+      }
+
+      const btnSelectSingleFileMode = document.getElementById("btnSelectSingleFileMode");
+      if (btnSelectSingleFileMode) {
+        btnSelectSingleFileMode.addEventListener("click", switchToSingleFileMode);
+      }
+
+      const btnSelectStaticEngineMode = document.getElementById("btnSelectStaticEngineMode");
+      if (btnSelectStaticEngineMode) {
+        btnSelectStaticEngineMode.addEventListener("click", () => activateStaticEnginePreset(false));
+      }
+
+      const stickyModeBadge = document.getElementById("stickyModeBadge");
+      if (stickyModeBadge) {
+        stickyModeBadge.addEventListener("click", () => {
+          const panel = document.getElementById("boilerplateExternalPanel");
+          if (panel) {
+            panel.scrollIntoView({ behavior: "smooth", block: "center" });
+            panel.classList.add("is-pulse-highlight");
+            setTimeout(() => panel.classList.remove("is-pulse-highlight"), 1400);
+          }
+        });
       }
 
       const btnFillGithubEngineUrls = document.getElementById("btnFillGithubEngineUrls");
@@ -5679,6 +6573,7 @@ height="0" width="0" style="display:none;visibility:hidden"&gt;&lt;/iframe&gt;&l
           const blockNum = parseInt(btn.getAttribute("data-check-block"), 10);
           const fb = document.getElementById(`fb-${blockNum}`);
           let ok = false;
+          let hasSoftWarning = false;
           let msg = "";
 
           if (blockNum === 1) {
@@ -5822,7 +6717,16 @@ height="0" width="0" style="display:none;visibility:hidden"&gt;&lt;/iframe&gt;&l
               seoNotes.push(`Nama File Wajib: ${getGhRawParts().forcedHtmlFilename}`);
             }
             if (document.getElementById("chkUploadedBoilerplate").checked) seoNotes.push("Template Boilerplate");
+            const extUrlWarnings = [];
             if (document.getElementById("chkExternalStaticAssets").checked) {
+              const cleanPub = (pubBaseVal || DEFAULT_PUBLISH_BASE_URL).replace(/\/+$/, "");
+              const cssCheck = evaluateStaticAssetUrl(document.getElementById("inpExtCssUrl").value, "css", cleanPub);
+              const jsCheck = evaluateStaticAssetUrl(document.getElementById("inpExtJsUrl").value, "js", cleanPub);
+              const imgCheck = evaluateStaticAssetUrl(document.getElementById("inpExtImgBaseUrl").value, "img", cleanPub);
+              if (cssCheck.hasWarning) extUrlWarnings.push(`CSS (${cssCheck.message.replace(/^⚠\s*/, "")})`);
+              if (jsCheck.hasWarning) extUrlWarnings.push(`JS (${jsCheck.message.replace(/^⚠\s*/, "")})`);
+              if (imgCheck.hasWarning) extUrlWarnings.push(`Images (${imgCheck.message.replace(/^⚠\s*/, "")})`);
+              if (extUrlWarnings.length > 0) hasSoftWarning = true;
               seoNotes.push(
                 document.getElementById("chkStaticEngineContractMode")?.checked
                   ? "Mode Static Engine (Hemat Token QUIZ_CONFIG + QUESTIONS)"
@@ -5837,13 +6741,15 @@ height="0" width="0" style="display:none;visibility:hidden"&gt;&lt;/iframe&gt;&l
                   : "Obfuscation QUESTIONS (Kunci+Pembahasan)";
               seoNotes.push(scopeTxt);
             }
-            msg = ok
-              ? `Blok 5 valid: Palet warna, font, ukuran header, responsivitas, arsitektur ${isCentralCss ? "CSS terpusat" : "Single File HTML+CSS+JS"}${seoNotes.length ? ", serta " + seoNotes.join(", ") : ""} sudah ditetapkan.`
-              : "Blok 5 belum lengkap: Isi catatan tata letak dan aturan gambar ilustrasi.";
+            msg = !ok
+              ? "Blok 5 belum lengkap: Isi catatan tata letak dan aturan gambar ilustrasi."
+              : extUrlWarnings.length > 0
+              ? `Blok 5 cukup lengkap, namun periksa URL Static Engine terlebih dahulu: ${extUrlWarnings.join(" | ")}.`
+              : `Blok 5 valid: Palet warna, font, ukuran header, responsivitas, arsitektur ${isCentralCss ? "CSS terpusat" : "Single File HTML+CSS+JS"}${seoNotes.length ? ", serta " + seoNotes.join(", ") : ""} sudah ditetapkan.`;
           }
 
           fb.textContent = msg;
-          fb.className = `feedback-inline ${ok ? "ok" : "warn"}`;
+          fb.className = `feedback-inline ${ok && !hasSoftWarning ? "ok" : "warn"}`;
         });
       });
 
@@ -6350,12 +7256,221 @@ height="0" width="0" style="display:none;visibility:hidden"&gt;&lt;/iframe&gt;&l
         updateActiveHeaderBlock();
       }, { passive: true });
 
+      // Gerbang Password Akses Halaman (Tanpa Input Username • Token Hanya di Memori JS)
+      let authBearerToken = "";
+      let authGateMode = "login"; // "login" | "setup" | "unconfigured"
+
+      function setBodyAuthLocked(locked) {
+        const overlay = document.getElementById("authGateOverlay");
+        const headerEl = document.getElementById("mainStickyHeader");
+        const mainEl = document.querySelector(".main-container");
+        if (locked) {
+          document.body.classList.add("is-auth-locked");
+          if (headerEl) headerEl.setAttribute("aria-hidden", "true");
+          if (mainEl) mainEl.setAttribute("aria-hidden", "true");
+          if (overlay) overlay.hidden = false;
+        } else {
+          document.body.classList.remove("is-auth-locked");
+          if (headerEl) headerEl.removeAttribute("aria-hidden");
+          if (mainEl) mainEl.removeAttribute("aria-hidden");
+          if (overlay) overlay.hidden = true;
+          syncHeaderHeightVar();
+          autoResizeAllTextareas();
+          updateActiveHeaderBlock();
+        }
+      }
+
+      function renderAuthGateState(statusData) {
+        const titleEl = document.getElementById("authGateTitle");
+        const subEl = document.getElementById("authGateSubtitle");
+        const labelEl = document.getElementById("authPasswordLabel");
+        const inputEl = document.getElementById("authPasswordInput");
+        const submitBtn = document.getElementById("btnAuthSubmit");
+        const msgEl = document.getElementById("authGateMessage");
+        const footEl = document.getElementById("authGateFootnote");
+        if (!titleEl || !subEl || !inputEl || !submitBtn) return;
+
+        if (statusData && statusData.authenticated) {
+          if (msgEl) msgEl.textContent = "";
+          setBodyAuthLocked(false);
+          return;
+        }
+
+        setBodyAuthLocked(true);
+
+        if (statusData && statusData.configured) {
+          authGateMode = "login";
+          titleEl.textContent = "Masukkan Password Halaman";
+          subEl.textContent = "Halaman Prompt Builder ini dilindungi password untuk mencegah akses dari orang iseng.";
+          if (labelEl) labelEl.textContent = "Password Akses";
+          inputEl.placeholder = "Masukkan password...";
+          inputEl.autocomplete = "current-password";
+          inputEl.disabled = false;
+          submitBtn.textContent = "Buka Halaman";
+          submitBtn.disabled = false;
+          if (footEl) {
+            footEl.textContent = "Cukup masukkan password akses (tanpa username).";
+          }
+          setTimeout(() => inputEl.focus(), 40);
+          return;
+        }
+
+        if (statusData && statusData.setupAllowed) {
+          authGateMode = "setup";
+          titleEl.textContent = "Buat Password Akses Pertama Kali";
+          subEl.textContent = "Password server belum disetel. Buat password (min. 4 karakter) untuk mengunci halaman ini secara permanen di server.";
+          if (labelEl) labelEl.textContent = "Password Baru";
+          inputEl.placeholder = "Buat password baru (min. 4 karakter)...";
+          inputEl.autocomplete = "new-password";
+          inputEl.disabled = false;
+          submitBtn.textContent = "Simpan Password & Buka Halaman";
+          submitBtn.disabled = false;
+          if (footEl) {
+            footEl.textContent = "Admin juga dapat menyetel APP_ACCESS_PASSWORD di Environment / Secrets server kapan saja.";
+          }
+          setTimeout(() => inputEl.focus(), 40);
+          return;
+        }
+
+        authGateMode = "unconfigured";
+        titleEl.textContent = "Password Server Belum Dikonfigurasi";
+        subEl.textContent = "Untuk melindungi halaman di hosting statis/Cloudflare Pages, setel variabel APP_ACCESS_PASSWORD pada Settings -> Variables and Secrets lalu redeploy.";
+        inputEl.disabled = true;
+        submitBtn.textContent = "Menunggu Konfigurasi APP_ACCESS_PASSWORD";
+        submitBtn.disabled = true;
+        if (msgEl) {
+          msgEl.className = "auth-gate-msg is-info";
+          msgEl.textContent = "Akses dikunci otomatis sampai APP_ACCESS_PASSWORD tersedia di server.";
+        }
+      }
+
+      async function initAuthGate() {
+        const form = document.getElementById("authGateForm");
+        const inputEl = document.getElementById("authPasswordInput");
+        const eyeBtn = document.getElementById("btnToggleAuthPassword");
+        const msgEl = document.getElementById("authGateMessage");
+        const submitBtn = document.getElementById("btnAuthSubmit");
+        const lockBtn = document.getElementById("btnLockBuilderPage");
+
+        if (eyeBtn && inputEl) {
+          eyeBtn.addEventListener("click", () => {
+            const isHidden = inputEl.type === "password";
+            inputEl.type = isHidden ? "text" : "password";
+            eyeBtn.textContent = isHidden ? "🙈" : "👁";
+            inputEl.focus();
+          });
+        }
+
+        if (lockBtn) {
+          lockBtn.addEventListener("click", async () => {
+            const tokenToRevoke = authBearerToken;
+            authBearerToken = "";
+            if (inputEl) {
+              inputEl.value = "";
+              inputEl.type = "password";
+            }
+            if (eyeBtn) eyeBtn.textContent = "👁";
+            if (msgEl) {
+              msgEl.className = "auth-gate-msg is-info";
+              msgEl.textContent = "Halaman dikunci kembali.";
+            }
+            try {
+              if (tokenToRevoke) {
+                await fetch("/api/auth/logout", {
+                  method: "POST",
+                  headers: { Authorization: `Bearer ${tokenToRevoke}` }
+                });
+              }
+            } catch (e) {}
+            try {
+              const res = await fetch("/api/auth/status", { cache: "no-store" });
+              if (res.ok) {
+                const status = await res.json();
+                renderAuthGateState(status);
+                return;
+              }
+            } catch (e) {}
+            renderAuthGateState({ configured: true, setupAllowed: false, authenticated: false });
+          });
+        }
+
+        if (form && inputEl && submitBtn) {
+          form.addEventListener("submit", async (ev) => {
+            ev.preventDefault();
+            if (authGateMode === "unconfigured") return;
+            const passwordVal = inputEl.value;
+            if (!passwordVal) {
+              if (msgEl) {
+                msgEl.className = "auth-gate-msg";
+                msgEl.textContent = "Masukkan password terlebih dahulu.";
+              }
+              inputEl.focus();
+              return;
+            }
+            if (msgEl) {
+              msgEl.className = "auth-gate-msg";
+              msgEl.textContent = "";
+            }
+            submitBtn.disabled = true;
+            const endpoint = authGateMode === "setup" ? "/api/auth/setup" : "/api/auth/login";
+            try {
+              const res = await fetch(endpoint, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ password: passwordVal })
+              });
+              const data = await res.json().catch(() => ({}));
+              if (!res.ok || !data.ok || !data.token) {
+                if (msgEl) {
+                  msgEl.className = "auth-gate-msg";
+                  msgEl.textContent = data.error || "Password tidak valid.";
+                }
+                if (res.status === 409) {
+                  const sRes = await fetch("/api/auth/status", { cache: "no-store" }).catch(() => null);
+                  if (sRes && sRes.ok) {
+                    renderAuthGateState(await sRes.json());
+                  }
+                }
+                inputEl.select();
+                return;
+              }
+              authBearerToken = data.token;
+              inputEl.value = "";
+              setBodyAuthLocked(false);
+            } catch (err) {
+              if (msgEl) {
+                msgEl.className = "auth-gate-msg";
+                msgEl.textContent = "Gagal menghubungi server verifikasi password.";
+              }
+            } finally {
+              if (authGateMode !== "unconfigured") {
+                submitBtn.disabled = false;
+              }
+            }
+          });
+        }
+
+        try {
+          const headers = authBearerToken ? { Authorization: `Bearer ${authBearerToken}` } : {};
+          const res = await fetch("/api/auth/status", { headers, cache: "no-store" });
+          if (!res.ok) {
+            renderAuthGateState({ configured: false, setupAllowed: false, authenticated: false });
+            return;
+          }
+          const status = await res.json();
+          renderAuthGateState(status);
+        } catch (err) {
+          renderAuthGateState({ configured: false, setupAllowed: false, authenticated: false });
+        }
+      }
+
       // Inisialisasi awal
       initClearableFields();
       restoreFormStateFromStorage();
       syncHeaderHeightVar();
       updatePromptOutput();
       isRestoringFormState = false;
+      initAuthGate();
     })();
   </script>
 </body>
